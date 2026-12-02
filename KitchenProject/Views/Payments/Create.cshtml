@@ -56,6 +56,16 @@
                 <span asp-validation-for="ContractId" class="text-danger small"></span>
                 <small class="text-muted d-block mt-1" id="remainingHint"></small>
             </div>
+            @if (!Model.IsRefund)
+            {
+                <div class="col-12 col-md-4 d-flex align-items-center">
+                    <div class="form-check mt-md-4">
+                        <input asp-for="IsVisitFee" class="form-check-input" type="checkbox" />
+                        <label asp-for="IsVisitFee" class="form-check-label fw-bold">رسوم زيارة وتصميم</label>
+                        <small class="d-block text-muted">تُخصم من أول عقد للمشروع، ولا تُرجع إذا أُلغي</small>
+                    </div>
+                </div>
+            }
             <div class="col-12 col-md-4">
                 <label asp-for="PaymentDate" class="form-label fw-bold">التاريخ</label>
                 <input asp-for="PaymentDate" type="date" asp-format="{0:yyyy-MM-dd}" class="form-control" />

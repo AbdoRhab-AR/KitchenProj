@@ -72,27 +72,57 @@
 
 <!-- Team -->
 <h6 class="fw-bold text-muted mb-3"><i class="fa-solid fa-people-group me-2"></i> فريق العمل</h6>
+@if (ViewBag.AutoAssigned == true)
+{
+    <div class="alert alert-info border-0 rounded-3 small py-2 mb-3">
+        <i class="fa-solid fa-wand-magic-sparkles me-1"></i>
+        تم اختيار فريق العمل تلقائياً (الموظف الأقل انشغالاً بالمشاريع المفتوحة). يمكنك تغييره قبل الحفظ.
+    </div>
+}
 <div class="row g-4 mb-4">
-    <div class="col-12 col-md-4">
+    <div class="col-12 col-md-6">
         <label asp-for="SalesUserId" class="form-label fw-bold">موظف المبيعات</label>
         <select asp-for="SalesUserId" asp-items="ViewBag.SalesUsers" class="form-select">
             <option value="">-- غير محدد --</option>
         </select>
         <span asp-validation-for="SalesUserId" class="text-danger small"></span>
     </div>
-    <div class="col-12 col-md-4">
-        <label asp-for="EngineerUserId" class="form-label fw-bold">مهندس المعاينة</label>
-        <select asp-for="EngineerUserId" asp-items="ViewBag.EngineerUsers" class="form-select">
-            <option value="">-- غير محدد --</option>
-        </select>
-        <span asp-validation-for="EngineerUserId" class="text-danger small"></span>
-    </div>
-    <div class="col-12 col-md-4">
-        <label asp-for="DesignerUserId" class="form-label fw-bold">المصمم</label>
+    <div class="col-12 col-md-6">
+        <label asp-for="DesignerUserId" class="form-label fw-bold">المصمم / مهندس المعاينة</label>
         <select asp-for="DesignerUserId" asp-items="ViewBag.DesignerUsers" class="form-select">
             <option value="">-- غير محدد --</option>
         </select>
-        <span asp-validation-for="DesignerUserId" class="text-danger small"></span>
+        <small class="text-muted">المصمم هو نفسه من يخرج للمعاينة ويأخذ المقاسات</small>
+        <span asp-validation-for="DesignerUserId" class="text-danger small d-block"></span>
+    </div>
+</div>
+
+<!-- Design package & visit fee -->
+<h6 class="fw-bold text-muted mb-3"><i class="fa-solid fa-box-open me-2"></i> باقة التصميم ورسوم الزيارة</h6>
+<div class="row g-4 mb-4">
+    <div class="col-12 col-md-6">
+        <label asp-for="DesignPackageId" class="form-label fw-bold">باقة التصميم المختارة</label>
+        <select asp-for="DesignPackageId" asp-items="ViewBag.DesignPackages" class="form-select" id="designPackageSelect">
+            <option value="">-- بدون باقة --</option>
+        </select>
+        <small class="text-muted d-block" id="designPackageDesc"></small>
+        @if (((Microsoft.AspNetCore.Mvc.Rendering.SelectList)ViewBag.DesignPackages).Count() == 0)
+        {
+            <small class="text-warning-emphasis d-block">
+                لا توجد باقات بعد.
+                @if (AppRoles.CanAccess(User, "DesignPackages", "Save"))
+                {
+                    <a asp-controller="DesignPackages" asp-action="Index">أضف الباقات من هنا</a>
+                }
+            </small>
+        }
+        <span asp-validation-for="DesignPackageId" class="text-danger small d-block"></span>
+    </div>
+    <div class="col-12 col-md-6">
+        <label asp-for="VisitFee" class="form-label fw-bold">رسوم الزيارة والتصميم</label>
+        <input asp-for="VisitFee" type="number" step="0.01" min="0" class="form-control" id="visitFeeInput" />
+        <small class="text-muted">تُحصّل قبل المعاينة: إذا كمّل الزبون تُخصم من قيمة العقد، وإذا لم يكمّل لا تُرجع.</small>
+        <span asp-validation-for="VisitFee" class="text-danger small d-block"></span>
     </div>
 </div>
 
@@ -141,6 +171,26 @@
         </div>
     }
 </div>
+
+@if (ViewBag.DesignPackagePrices != null)
+{
+    <script>
+        (function () {
+            const prices = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(ViewBag.DesignPackagePrices));
+            const descs = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(ViewBag.DesignPackageDescriptions));
+            const sel = document.getElementById('designPackageSelect');
+            const fee = document.getElementById('visitFeeInput');
+            const desc = document.getElementById('designPackageDesc');
+            if (!sel || !fee) return;
+            const showDesc = () => { if (desc) desc.textContent = descs[sel.value] || ''; };
+            sel.addEventListener('change', function () {
+                if (prices[sel.value] !== undefined) fee.value = prices[sel.value];
+                showDesc();
+            });
+            showDesc();
+        })();
+    </script>
+}
 
 @if (ViewBag.CustomerAddresses != null)
 {

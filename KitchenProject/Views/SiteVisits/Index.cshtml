@@ -31,7 +31,7 @@
 
 <!-- KPI Stats Cards -->
 <div class="row g-3 mb-4">
-    <div class="col-12 col-sm-4">
+    <div class="col-12 col-sm-6 col-lg-3">
         <div class="custom-card p-3 d-flex align-items-center justify-content-between">
             <div>
                 <span class="text-muted fw-bold d-block mb-1" style="font-size:0.85rem;">معاينات اليوم</span>
@@ -42,7 +42,7 @@
             </div>
         </div>
     </div>
-    <div class="col-12 col-sm-4">
+    <div class="col-12 col-sm-6 col-lg-3">
         <div class="custom-card p-3 d-flex align-items-center justify-content-between">
             <div>
                 <span class="text-muted fw-bold d-block mb-1" style="font-size:0.85rem;">مواعيد قادمة</span>
@@ -53,7 +53,7 @@
             </div>
         </div>
     </div>
-    <div class="col-12 col-sm-4">
+    <div class="col-12 col-sm-6 col-lg-3">
         <div class="custom-card p-3 d-flex align-items-center justify-content-between">
             <div>
                 <span class="text-muted fw-bold d-block mb-1" style="font-size:0.85rem;">تمت / معتمدة</span>
@@ -64,7 +64,26 @@
             </div>
         </div>
     </div>
+    <div class="col-12 col-sm-6 col-lg-3">
+        <a href="@Url.Action("Index", new { toConfirm = true })" class="custom-card p-3 d-flex align-items-center justify-content-between text-decoration-none @(ViewBag.ToConfirm == true ? "border border-2 border-danger" : "")">
+            <div>
+                <span class="text-muted fw-bold d-block mb-1" style="font-size:0.85rem;">بانتظار اتصال المبيعات</span>
+                <h3 class="fw-extrabold mb-0 text-danger">@ViewBag.ToConfirmCount</h3>
+            </div>
+            <div class="bg-danger-subtle text-danger rounded-3 p-3">
+                <i class="fa-solid fa-phone-volume fs-3"></i>
+            </div>
+        </a>
+    </div>
 </div>
+
+@if (ViewBag.ToConfirm == true)
+{
+    <div class="alert alert-warning border-0 rounded-3 d-flex justify-content-between align-items-center">
+        <span><i class="fa-solid fa-phone me-2"></i> مواعيد حددها المصمم وتنتظر أن تتصل المبيعات بالزبون وتؤكدها.</span>
+        <a asp-action="Index" class="btn btn-sm btn-light border fw-bold">عرض الكل</a>
+    </div>
+}
 
 <!-- Search & Filter Card -->
 <div class="custom-card mb-4 p-3">
@@ -110,9 +129,10 @@
                     <th class="ps-4">الموعد</th>
                     <th>المشروع</th>
                     <th>العميل</th>
-                    <th>المهندس</th>
+                    <th>المصمم / المهندس</th>
                     <th>المقاسات (سم)</th>
                     <th>الحالة</th>
+                    <th>تأكيد الزبون</th>
                     <th class="text-center pe-4">الإجراءات</th>
                 </tr>
             </thead>
@@ -153,6 +173,33 @@
                                 }
                             </td>
                             <td><partial name="_StatusBadge" model="item.Status" /></td>
+                            <td class="small">
+                                @if (item.CustomerConfirmedAt != null)
+                                {
+                                    <span class="badge bg-success-subtle text-success border border-success-subtle"><i class="fa-solid fa-check me-1"></i> أكّد الموعد</span>
+                                    <small class="d-block text-muted">@item.CustomerConfirmedBy · @item.CustomerConfirmedAt.Value.ToLocalTime().ToString("MM/dd hh:mm tt")</small>
+                                    @if (!string.IsNullOrEmpty(item.ConfirmationNote))
+                                    {
+                                        <small class="d-block text-muted text-truncate" style="max-width:180px;" title="@item.ConfirmationNote">@item.ConfirmationNote</small>
+                                    }
+                                }
+                                else if (item.Status == SiteVisitStatus.Scheduled)
+                                {
+                                    <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle mb-1"><i class="fa-solid fa-phone me-1"></i> بانتظار الاتصال</span>
+                                    <form asp-action="Confirm" asp-route-id="@item.Id" method="post" class="d-flex gap-1">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="returnUrl" value="@(Context.Request.Path + Context.Request.QueryString)" />
+                                        <input type="text" name="note" maxlength="250" class="form-control form-control-sm" placeholder="ملاحظة الاتصال" style="min-width:110px;" />
+                                        <button type="submit" class="btn btn-sm btn-success fw-bold text-nowrap" title="اتصلت بالزبون ووافق على الموعد">
+                                            <i class="fa-solid fa-phone-volume"></i> تأكيد
+                                        </button>
+                                    </form>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">-</span>
+                                }
+                            </td>
                             <td class="text-center pe-4">
                                 <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-light border text-primary" title="تعديل / تسجيل المقاسات">
                                     <i class="fa-solid fa-pen-to-square"></i>
@@ -164,7 +211,7 @@
                 else
                 {
                     <tr>
-                        <td colspan="7" class="text-center py-5 text-muted">
+                        <td colspan="8" class="text-center py-5 text-muted">
                             <i class="fa-solid fa-ruler-combined display-4 mb-3 d-block text-secondary opacity-50"></i>
                             <h5 class="fw-bold mb-1">لا توجد معاينات</h5>
                             <p class="text-muted small mb-0">قم بجدولة أول معاينة من صفحة المشروع أو من الزر أعلاه</p>
@@ -175,5 +222,5 @@
         </table>
     </div>
 
-    <partial name="_Pager" model='new Dictionary<string, string?> { ["searchString"] = ViewBag.SearchString, ["status"] = ViewBag.Status?.ToString(), ["projectId"] = ViewBag.ProjectId?.ToString() }' />
+    <partial name="_Pager" model='new Dictionary<string, string?> { ["searchString"] = ViewBag.SearchString, ["status"] = ViewBag.Status?.ToString(), ["projectId"] = ViewBag.ProjectId?.ToString(), ["toConfirm"] = ViewBag.ToConfirm == true ? "true" : null }' />
 </div>

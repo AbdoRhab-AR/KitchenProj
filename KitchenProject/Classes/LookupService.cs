@@ -89,6 +89,28 @@ namespace KitchenProject.Classes
 			return new SelectList(users, "Id", "Text", selected);
 		}
 
+		// اختيار تلقائي عند إضافة مشروع: الموظف الفعال الأقل انشغالاً (أقل عدد مشاريع مفتوحة مسندة له)
+		// assigned يحدد خانة المشروع التي يُحسب عليها الانشغال (المبيعات أو المصمم)
+		public async Task<string?> LeastBusyUserAsync(System.Linq.Expressions.Expression<Func<Project, string?>> assigned, params string[] roles)
+		{
+			var candidates = await EligibleUsers(roles).Select(u => u.Id).ToListAsync();
+			if (candidates.Count == 0)
+				return null;
+
+			var load = await _project.Entity
+				.GetWhere(p => p.Status != ProjectStatus.Closed && p.Status != ProjectStatus.Cancelled && p.Status != ProjectStatus.Delivered)
+				.Select(assigned)
+				.Where(id => id != null && candidates.Contains(id))
+				.GroupBy(id => id!)
+				.Select(g => new { Id = g.Key, Count = g.Count() })
+				.ToDictionaryAsync(x => x.Id, x => x.Count);
+
+			return candidates
+				.OrderBy(id => load.GetValueOrDefault(id))
+				.ThenBy(id => id)
+				.First();
+		}
+
 		// يتحقق أن المستخدم فعال (غير موقوف وليس المبرمج) ويملك أحد الأدوار المطلوبة إن حُددت
 		public Task<bool> IsEligibleUserAsync(string? userId, params string[] roles)
 		{

@@ -378,6 +378,9 @@ namespace KitchenProject.Migrations
                     b.Property<bool>("IsRefund")
                         .HasColumnType("bit");
 
+                    b.Property<bool>("IsVisitFee")
+                        .HasColumnType("bit");
+
                     b.Property<DateTime?>("Modified")
                         .HasColumnType("datetime2");
 
@@ -409,6 +412,42 @@ namespace KitchenProject.Migrations
                     b.HasIndex("ProjectId");
 
                     b.ToTable("CustomerPayments");
+                });
+
+            modelBuilder.Entity("KitchenProject.Models.Entities.DesignPackage", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasDefaultValueSql("NEWID()");
+
+                    b.Property<DateTime>("Created")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("Modified")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<decimal>("Price")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("DesignPackages");
                 });
 
             modelBuilder.Entity("KitchenProject.Models.Entities.Expense", b =>
@@ -2971,6 +3010,9 @@ namespace KitchenProject.Migrations
                     b.Property<DateTime?>("DeliveredAt")
                         .HasColumnType("datetime2");
 
+                    b.Property<Guid?>("DesignPackageId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<string>("DesignerUserId")
                         .HasColumnType("nvarchar(450)");
 
@@ -3015,9 +3057,14 @@ namespace KitchenProject.Migrations
                     b.Property<int>("Status")
                         .HasColumnType("int");
 
+                    b.Property<decimal>("VisitFee")
+                        .HasColumnType("decimal(18,2)");
+
                     b.HasKey("Id");
 
                     b.HasIndex("CustomerId");
+
+                    b.HasIndex("DesignPackageId");
 
                     b.HasIndex("DesignerUserId");
 
@@ -3430,8 +3477,19 @@ namespace KitchenProject.Migrations
                         .HasColumnType("uniqueidentifier")
                         .HasDefaultValueSql("NEWID()");
 
+                    b.Property<string>("ConfirmationNote")
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
                     b.Property<DateTime>("Created")
                         .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("CustomerConfirmedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CustomerConfirmedBy")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
 
                     b.Property<string>("EngineerId")
                         .HasColumnType("nvarchar(450)");
@@ -4067,6 +4125,11 @@ namespace KitchenProject.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("KitchenProject.Models.Entities.DesignPackage", "DesignPackage")
+                        .WithMany()
+                        .HasForeignKey("DesignPackageId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("KitchenProject.Models.Entities.ApplicationUser", "DesignerUser")
                         .WithMany("DesignerProjects")
                         .HasForeignKey("DesignerUserId")
@@ -4083,6 +4146,8 @@ namespace KitchenProject.Migrations
                         .OnDelete(DeleteBehavior.Restrict);
 
                     b.Navigation("Customer");
+
+                    b.Navigation("DesignPackage");
 
                     b.Navigation("DesignerUser");
 

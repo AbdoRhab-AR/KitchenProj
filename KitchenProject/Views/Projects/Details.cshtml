@@ -27,6 +27,14 @@
     var materialsCost = materials.Sum(m => (m.QuantityOut - m.QuantityIn) * m.UnitCost);
     var margin = saleValue - materialsCost - expensesTotal;
     var printReceiptId = TempData["PrintReceiptId"] as string;
+
+    // رسوم الزيارة والتصميم: محصّلة؟ وهل خُصمت من عقد؟
+    var visitFeePayments = Model.CustomerPayments
+        .Where(p => p.IsVisitFee && !(p.Payment == PaymentMethod.Chek && p.ChequeStatus == ChequeStatus.Bounced))
+        .ToList();
+    var visitFeePaid = visitFeePayments.Sum(p => p.IsRefund ? -p.Amount : p.Amount);
+    var visitFeeCredited = visitFeePayments.Any(p => p.ContractId != null);
+    var visitFeeDue = Math.Max(0, Model.VisitFee - visitFeePaid);
 }
 
 @if (printReceiptId != null)
@@ -181,8 +189,42 @@
                     <span class="text-muted d-block small fw-bold mb-2">فريق العمل</span>
                     <div class="d-flex flex-column gap-2 small">
                         <span><i class="fa-solid fa-handshake me-2 text-warning"></i> المبيعات: <strong>@(Model.SalesUser?.UserName ?? "غير محدد")</strong></span>
-                        <span><i class="fa-solid fa-helmet-safety me-2 text-success"></i> المهندس: <strong>@(Model.EngineerUser?.UserName ?? "غير محدد")</strong></span>
-                        <span><i class="fa-solid fa-pen-ruler me-2 text-primary"></i> المصمم: <strong>@(Model.DesignerUser?.UserName ?? "غير محدد")</strong></span>
+                        <span><i class="fa-solid fa-pen-ruler me-2 text-primary"></i> المصمم / مهندس المعاينة: <strong>@((Model.DesignerUser ?? Model.EngineerUser)?.UserName ?? "غير محدد")</strong></span>
+                    </div>
+                </div>
+
+                <div class="pt-3 border-top">
+                    <span class="text-muted d-block small fw-bold mb-2">باقة التصميم ورسوم الزيارة</span>
+                    <div class="d-flex flex-column gap-2 small">
+                        <span><i class="fa-solid fa-box-open me-2 text-info"></i> الباقة: <strong>@(Model.DesignPackage?.Name ?? "بدون باقة")</strong></span>
+                        <span>
+                            <i class="fa-solid fa-coins me-2 text-warning"></i> رسوم الزيارة: <strong>@Model.VisitFee.ToString("N2")</strong>
+                            @if (Model.VisitFee > 0 || visitFeePaid > 0)
+                            {
+                                if (visitFeeCredited)
+                                {
+                                    <span class="badge bg-success-subtle text-success border border-success-subtle ms-1">خُصمت من العقد</span>
+                                }
+                                else if (visitFeePaid > 0 && Model.Status == ProjectStatus.Cancelled)
+                                {
+                                    <span class="badge bg-secondary-subtle text-secondary border ms-1">لا تُرجع (المشروع ملغى)</span>
+                                }
+                                else if (visitFeePaid > 0 && visitFeeDue <= 0)
+                                {
+                                    <span class="badge bg-success-subtle text-success border border-success-subtle ms-1">مدفوعة — تُخصم من العقد</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle ms-1">غير محصّلة @(visitFeePaid > 0 ? $"(باقي {visitFeeDue:N2})" : "")</span>
+                                }
+                            }
+                        </span>
+                        @if (visitFeeDue > 0 && Model.Status != ProjectStatus.Cancelled && !visitFeeCredited && AppRoles.CanAccess(User, "Payments", "Create"))
+                        {
+                            <a asp-controller="Payments" asp-action="Create" asp-route-projectId="@Model.Id" asp-route-visitFee="true" class="btn btn-sm btn-outline-success fw-bold align-self-start">
+                                <i class="fa-solid fa-hand-holding-dollar me-1"></i> تحصيل رسوم الزيارة
+                            </a>
+                        }
                     </div>
                 </div>
 
@@ -402,7 +444,20 @@
                                             <span>لم تُسجل المقاسات</span>
                                         }
                                     </td>
-                                    <td><partial name="~/Views/SiteVisits/_StatusBadge.cshtml" model="v.Status" /></td>
+                                    <td>
+                                        <partial name="~/Views/SiteVisits/_StatusBadge.cshtml" model="v.Status" />
+                                        @if (v.Status == SiteVisitStatus.Scheduled)
+                                        {
+                                            if (v.CustomerConfirmedAt != null)
+                                            {
+                                                <span class="badge bg-success-subtle text-success border border-success-subtle ms-1" title="@v.ConfirmationNote"><i class="fa-solid fa-check me-1"></i> الزبون أكّد</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle ms-1"><i class="fa-solid fa-phone me-1"></i> بانتظار اتصال المبيعات</span>
+                                            }
+                                        }
+                                    </td>
                                     <td class="pe-4 text-end">
                                         <a asp-controller="SiteVisits" asp-action="Edit" asp-route-id="@v.Id" class="btn btn-sm btn-light border text-primary"><i class="fa-solid fa-pen-to-square"></i></a>
                                     </td>
@@ -531,6 +586,10 @@
                                         @if (isBounced)
                                         {
                                             <span class="badge bg-secondary-subtle text-secondary border ms-1">صك راجع</span>
+                                        }
+                                        @if (p.IsVisitFee)
+                                        {
+                                            <span class="badge bg-info-subtle text-info-emphasis border border-info-subtle ms-1">رسوم زيارة</span>
                                         }
                                     </td>
                                     <td class="small text-muted">@p.PaymentDate.ToString("yyyy/MM/dd")</td>
@@ -708,27 +767,17 @@
                                 <i class="fa-solid fa-users-gear text-primary me-1"></i> 1. أتعاب الفريق (تُسجّل كمصروفات على المشروع)
                             </h6>
                             <div class="row g-3">
-                                <div class="col-12 col-md-4">
+                                <div class="col-12 col-md-6">
                                     <label class="form-label small fw-bold">
-                                        أتعاب معاينة المهندس
-                                        @if (!string.IsNullOrWhiteSpace(Model.EngineerUser?.UserName))
+                                        أتعاب المصمم / مهندس المعاينة
+                                        @if (!string.IsNullOrWhiteSpace((Model.DesignerUser ?? Model.EngineerUser)?.UserName))
                                         {
-                                            <span class="text-muted fw-normal">(@Model.EngineerUser.UserName)</span>
-                                        }
-                                    </label>
-                                    <input type="number" name="EngineerFee" step="0.01" min="0" value="0" class="form-control" dir="ltr" />
-                                </div>
-                                <div class="col-12 col-md-4">
-                                    <label class="form-label small fw-bold">
-                                        أتعاب المصمم
-                                        @if (!string.IsNullOrWhiteSpace(Model.DesignerUser?.UserName))
-                                        {
-                                            <span class="text-muted fw-normal">(@Model.DesignerUser.UserName)</span>
+                                            <span class="text-muted fw-normal">(@((Model.DesignerUser ?? Model.EngineerUser)!.UserName))</span>
                                         }
                                     </label>
                                     <input type="number" name="DesignerFee" step="0.01" min="0" value="0" class="form-control" dir="ltr" />
                                 </div>
-                                <div class="col-12 col-md-4">
+                                <div class="col-12 col-md-6">
                                     <label class="form-label small fw-bold">طريقة صرف الأتعاب</label>
                                     <select name="PaymentMethod" class="form-select" asp-items="Html.GetEnumSelectList<PaymentMethod>()"></select>
                                 </div>
@@ -742,8 +791,12 @@
                             <div class="row g-3">
                                 <div class="col-12 col-md-5">
                                     <label class="form-label small fw-bold">المبلغ المستحق على العميل</label>
-                                    <input type="number" name="CustomerCancellationFee" step="0.01" min="0" value="0" class="form-control" dir="ltr" />
+                                    <input type="number" name="CustomerCancellationFee" step="0.01" min="@visitFeePaid.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)" value="@visitFeePaid.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)" class="form-control" dir="ltr" />
                                     <div class="form-text">يظهر كمبلغ مستحق للتحصيل من العميل رغم إلغاء المشروع.</div>
+                                    @if (visitFeePaid > 0)
+                                    {
+                                        <div class="form-text text-warning-emphasis fw-bold">رسوم الزيارة المدفوعة (@visitFeePaid.ToString("N2")) لا تُرجع للزبون، وتُحتسب ضمن رسوم الإلغاء.</div>
+                                    }
                                 </div>
                                 <div class="col-12 col-md-7">
                                     <label class="form-label small fw-bold">سبب الإلغاء / ملاحظات</label>

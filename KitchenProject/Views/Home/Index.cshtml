@@ -225,12 +225,21 @@
                 <div class="p-3">
                     @if (Model.UpcomingVisits.Any())
                     {
+                        var canEditVisits = AppRoles.CanAccess(User, "SiteVisits", "Edit");
                         foreach (var v in Model.UpcomingVisits)
                         {
-                            <a asp-controller="SiteVisits" asp-action="Edit" asp-route-id="@v.Id" class="d-flex justify-content-between align-items-center border-bottom py-2 text-decoration-none text-dark">
+                            <a href="@(canEditVisits ? Url.Action("Edit", "SiteVisits", new { id = v.Id }) : Url.Action("Index", "SiteVisits", new { projectId = v.ProjectId }))" class="d-flex justify-content-between align-items-center border-bottom py-2 text-decoration-none text-dark">
                                 <span>
                                     <span class="fw-bold">@v.Project?.ProjectName</span>
                                     <small class="d-block text-muted">@v.Project?.Customer?.Name · @v.Engineer?.UserName</small>
+                                    @if (v.CustomerConfirmedAt == null)
+                                    {
+                                        <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle mt-1"><i class="fa-solid fa-phone me-1"></i> بانتظار اتصال المبيعات بالزبون</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-success-subtle text-success border border-success-subtle mt-1"><i class="fa-solid fa-check me-1"></i> الزبون أكّد الموعد</span>
+                                    }
                                 </span>
                                 <span class="badge @(v.VisitDate.Date == DateTime.Today ? "bg-primary" : "bg-light text-dark border")">
                                     @(v.VisitDate.Date == DateTime.Today ? "اليوم" : v.VisitDate.ToString("MM/dd")) @v.VisitDate.ToString("HH:mm")

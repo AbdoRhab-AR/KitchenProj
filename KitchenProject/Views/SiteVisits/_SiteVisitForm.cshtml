@@ -13,7 +13,7 @@
         <span asp-validation-for="ProjectId" class="text-danger small"></span>
     </div>
     <div class="col-12 col-md-6">
-        <label asp-for="EngineerId" class="form-label fw-bold">مهندس المعاينة</label>
+        <label asp-for="EngineerId" class="form-label fw-bold">المصمم / مهندس المعاينة</label>
         <select asp-for="EngineerId" asp-items="ViewBag.Engineers" class="form-select">
             <option value="">-- غير محدد --</option>
         </select>
@@ -22,7 +22,15 @@
     <div class="col-12 col-md-6">
         <label asp-for="VisitDate" class="form-label fw-bold">موعد المعاينة <span class="text-danger">*</span></label>
         <input asp-for="VisitDate" type="datetime-local" asp-format="{0:yyyy-MM-ddTHH:mm}" class="form-control" />
-        <span asp-validation-for="VisitDate" class="text-danger small"></span>
+        <span asp-validation-for="VisitDate" class="text-danger small d-block"></span>
+        @if (Model.CustomerConfirmedAt != null)
+        {
+            <small class="text-success fw-bold"><i class="fa-solid fa-check me-1"></i> أكّدت المبيعات الموعد مع الزبون (@Model.CustomerConfirmedBy). تغيير الموعد يحتاج تأكيداً جديداً.</small>
+        }
+        else
+        {
+            <small class="text-muted">المصمم يحدد الموعد، ثم تتصل المبيعات بالزبون وتؤكده من شاشة المعاينات.</small>
+        }
     </div>
     <div class="col-12 col-md-6">
         <label asp-for="Status" class="form-label fw-bold">حالة المعاينة</label>

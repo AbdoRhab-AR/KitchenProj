@@ -1,0 +1,128 @@
+@model IEnumerable<KitchenProject.Models.Entities.DesignPackage>
+@{
+    ViewData["Title"] = "باقات التصميم";
+    Layout = "_DashboardLayout";
+    var counts = (Dictionary<Guid, int>)ViewBag.ProjectCounts;
+    var canEdit = AppRoles.CanAccess(User, "DesignPackages", "Save");
+    var inv = System.Globalization.CultureInfo.InvariantCulture;
+}
+
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
+    <div>
+        <h2 class="page-header-title mb-1">
+            <i class="fa-solid fa-box-open text-primary me-2"></i> باقات التصميم
+        </h2>
+        <p class="text-muted mb-0">تعرضها المبيعات على الزبون قبل الخروج للمعاينة. سعر الباقة هو رسوم الزيارة والتصميم: إذا كمّل الزبون تُخصم من العقد، وإذا لم يكمّل لا تُرجع.</p>
+    </div>
+</div>
+
+<div class="row g-4">
+    @foreach (var pkg in Model)
+    {
+        var count = counts.GetValueOrDefault(pkg.Id);
+        <div class="col-12 col-md-6 col-xl-4">
+            <div class="custom-card p-4 h-100 @(pkg.IsActive ? "" : "opacity-75")">
+                @if (canEdit)
+                {
+                    <form asp-action="Save" method="post">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="Id" value="@pkg.Id" />
+                        <div class="d-flex align-items-center justify-content-between mb-3">
+                            <span class="badge @(pkg.IsActive ? "bg-primary" : "bg-secondary") text-white fs-6 px-3 py-2 rounded-3">@pkg.Price.ToString("N2") د.ل</span>
+                            <span class="badge bg-light text-dark border">@count مشروع</span>
+                        </div>
+                        <div class="row g-2">
+                            <div class="col-8">
+                                <label class="form-label small fw-bold text-muted">اسم الباقة</label>
+                                <input name="Name" value="@pkg.Name" class="form-control" maxlength="100" required />
+                            </div>
+                            <div class="col-4">
+                                <label class="form-label small fw-bold text-muted">السعر</label>
+                                <input name="Price" value="@pkg.Price.ToString("0.##", inv)" type="number" step="0.01" min="0" class="form-control" required />
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label small fw-bold text-muted">ماذا تشمل الباقة</label>
+                                <textarea name="Description" class="form-control" rows="3" maxlength="500">@pkg.Description</textarea>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label small fw-bold text-muted">الترتيب</label>
+                                <input name="SortOrder" value="@pkg.SortOrder" type="number" class="form-control" />
+                            </div>
+                            <div class="col-6 d-flex align-items-end">
+                                <div class="form-check mb-2">
+                                    <input class="form-check-input" type="checkbox" name="IsActive" value="true" id="act-@pkg.Id" @(pkg.IsActive ? "checked" : "") />
+                                    <input type="hidden" name="IsActive" value="false" />
+                                    <label class="form-check-label small fw-bold" for="act-@pkg.Id">فعالة</label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="d-flex gap-2 mt-3">
+                            <button type="submit" class="btn btn-primary-custom btn-sm fw-bold flex-grow-1">
+                                <i class="fa-solid fa-floppy-disk me-1"></i> حفظ
+                            </button>
+                            @if (count == 0)
+                            {
+                                <button type="submit" form="delete-@pkg.Id" class="btn btn-sm btn-outline-danger" title="حذف الباقة" onclick="return confirm('حذف الباقة؟')">
+                                    <i class="fa-solid fa-trash-can"></i>
+                                </button>
+                            }
+                        </div>
+                    </form>
+                    <form id="delete-@pkg.Id" asp-action="Delete" asp-route-id="@pkg.Id" method="post" class="d-none">
+                        @Html.AntiForgeryToken()
+                    </form>
+                }
+                else
+                {
+                    <div class="d-flex align-items-center justify-content-between mb-2">
+                        <h5 class="fw-bold mb-0">@pkg.Name</h5>
+                        <span class="badge bg-primary text-white fs-6 px-3 py-2 rounded-3">@pkg.Price.ToString("N2") د.ل</span>
+                    </div>
+                    <p class="text-secondary small mb-0" style="white-space:pre-line;">@(pkg.Description ?? "")</p>
+                    @if (!pkg.IsActive)
+                    {
+                        <span class="badge bg-secondary mt-2">موقوفة</span>
+                    }
+                }
+            </div>
+        </div>
+    }
+
+    @if (!Model.Any() && !canEdit)
+    {
+        <div class="col-12"><p class="text-muted text-center py-5">لا توجد باقات تصميم بعد</p></div>
+    }
+
+    @if (canEdit)
+    {
+        <div class="col-12 col-md-6 col-xl-4">
+            <div class="custom-card p-4 h-100" style="border:2px dashed var(--bs-border-color) !important;">
+                <form asp-action="Save" method="post">
+                    @Html.AntiForgeryToken()
+                    <h6 class="fw-bold text-muted mb-3"><i class="fa-solid fa-plus me-1"></i> باقة جديدة</h6>
+                    <div class="row g-2">
+                        <div class="col-8">
+                            <label class="form-label small fw-bold text-muted">اسم الباقة</label>
+                            <input name="Name" class="form-control" maxlength="100" placeholder="مثال: الباقة الأساسية" required />
+                        </div>
+                        <div class="col-4">
+                            <label class="form-label small fw-bold text-muted">السعر</label>
+                            <input name="Price" type="number" step="0.01" min="0" class="form-control" required />
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label small fw-bold text-muted">ماذا تشمل الباقة</label>
+                            <textarea name="Description" class="form-control" rows="3" maxlength="500" placeholder="معاينة وأخذ مقاسات، تصميم ثلاثي الأبعاد، عدد التعديلات..."></textarea>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label small fw-bold text-muted">الترتيب</label>
+                            <input name="SortOrder" value="@(Model.Any() ? Model.Max(p => p.SortOrder) + 1 : 1)" type="number" class="form-control" />
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-outline-primary btn-sm fw-bold w-100 mt-3">
+                        <i class="fa-solid fa-plus me-1"></i> إضافة الباقة
+                    </button>
+                </form>
+            </div>
+        </div>
+    }
+</div>

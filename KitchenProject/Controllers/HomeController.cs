@@ -82,7 +82,7 @@ namespace KitchenProject.Controllers
             {
                 var visits = _visit.Entity.Include(v => v.Project, v => v.Project.Customer, v => v.Engineer)
                     .Where(v => v.Status == SiteVisitStatus.Scheduled && v.VisitDate >= today && v.VisitDate < today.AddDays(8));
-                if (!AppRoles.IsFullAccess(User) && User.IsInRole(AppRoles.Engineer))
+                if (!AppRoles.IsFullAccess(User) && (User.IsInRole(AppRoles.Engineer) || User.IsInRole(AppRoles.Designer)))
                 {
                     visits = visits.Where(v => v.EngineerId == me);
                 }

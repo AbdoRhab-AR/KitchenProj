@@ -22,6 +22,7 @@ namespace KitchenProject.Controllers
 		private readonly IUnitOfWork<MaterialRequest> _materialRequest;
 		private readonly IUnitOfWork<StockTransaction> _tx;
 		private readonly IUnitOfWork<Expense> _expense;
+		private readonly IUnitOfWork<DesignPackage> _package;
 		private readonly LookupService _lookup;
 		private readonly IWebHostEnvironment _env;
 
@@ -31,6 +32,7 @@ namespace KitchenProject.Controllers
 								  IUnitOfWork<MaterialRequest> materialRequest,
 								  IUnitOfWork<StockTransaction> tx,
 								  IUnitOfWork<Expense> expense,
+								  IUnitOfWork<DesignPackage> package,
 								  LookupService lookup,
 								  IWebHostEnvironment env)
 		{
@@ -40,6 +42,7 @@ namespace KitchenProject.Controllers
 			_materialRequest = materialRequest;
 			_tx = tx;
 			_expense = expense;
+			_package = package;
 			_lookup = lookup;
 			_env = env;
 		}
@@ -114,6 +117,7 @@ namespace KitchenProject.Controllers
 														p => p.SalesUser!,
 														p => p.EngineerUser!,
 														p => p.DesignerUser!,
+														p => p.DesignPackage!,
 														p => p.SiteVisits,
 														p => p.Quotes,
 														p => p.Contracts,
@@ -256,6 +260,17 @@ namespace KitchenProject.Controllers
 				}
 			}
 
+			// اختيار فريق العمل تلقائياً (يمكن تغييره قبل الحفظ):
+			// موظف المبيعات = المستخدم الحالي إن كان من المبيعات، وإلا الأقل انشغالاً
+			// المصمم (وهو نفسه مهندس المعاينة) = الأقل انشغالاً
+			var me = User.FindFirstValue(ClaimTypes.NameIdentifier);
+			model.SalesUserId = User.IsInRole(AppRoles.Sales) && await _lookup.IsEligibleUserAsync(me, AppRoles.Sales)
+				? me
+				: await _lookup.LeastBusyUserAsync(p => p.SalesUserId, AppRoles.Sales);
+			model.DesignerUserId = await _lookup.LeastBusyUserAsync(p => p.DesignerUserId, AppRoles.Designer, AppRoles.Engineer);
+			model.EngineerUserId = model.DesignerUserId;
+			ViewBag.AutoAssigned = true;
+
 			await FillSelectListsAsync(model);
 			return View(model);
 		}
@@ -273,6 +288,7 @@ namespace KitchenProject.Controllers
 			}
 
 			await ValidateTeamMembersAsync(project);
+			await ApplyDesignPackageAsync(project);
 
 			if (await _project.Entity.GetAll().AnyAsync(p => p.ProjectNo == project.ProjectNo))
 			{
@@ -343,7 +359,8 @@ namespace KitchenProject.Controllers
 				ModelState.AddModelError(nameof(Project.CustomerId), "يجب اختيار العميل");
 			}
 
-			await ValidateTeamMembersAsync(project, existing.SalesUserId, existing.EngineerUserId, existing.DesignerUserId);
+			await ValidateTeamMembersAsync(project, existing.SalesUserId, existing.DesignerUserId);
+			await ApplyDesignPackageAsync(project);
 
 			if (ModelState.IsValid)
 			{
@@ -469,16 +486,21 @@ namespace KitchenProject.Controllers
 			var reason = string.IsNullOrWhiteSpace(model.CancellationReason) ? null : model.CancellationReason.Trim();
 			var customerFee = model.CustomerCancellationFee ?? 0m;
 
+			// رسوم الزيارة المدفوعة لا تُرجع إذا لم يكمّل الزبون، فتبقى ضمن رسوم الإلغاء على الأقل
+			var visitFeePaid = await VisitFeePaidAsync(project.Id);
+			var keptVisitFee = visitFeePaid > 0 && visitFeePaid >= customerFee;
+			customerFee = Math.Max(customerFee, visitFeePaid);
+
 			project.Status = ProjectStatus.Cancelled;
 			project.CancellationFee = customerFee;
 			project.CancellationReason = reason;
 			project.Modified = DateTime.UtcNow;
 
 			var feeParts = new List<string>();
+			// المصمم هو نفسه مهندس المعاينة، فالأتعاب خانة واحدة
 			var teamFees = new (decimal Amount, string ExpenseType, string RoleLabel, string? UserName)[]
 			{
-				(model.EngineerFee ?? 0m, "أتعاب معاينة مهندس", "أتعاب معاينة المهندس", teamNames?.EngineerName),
-				(model.DesignerFee ?? 0m, "أتعاب تصميم", "أتعاب المصمم", teamNames?.DesignerName)
+				((model.DesignerFee ?? 0m) + (model.EngineerFee ?? 0m), "أتعاب تصميم ومعاينة", "أتعاب المصمم / مهندس المعاينة", teamNames?.DesignerName ?? teamNames?.EngineerName)
 			};
 
 			foreach (var fee in teamFees)
@@ -506,7 +528,9 @@ namespace KitchenProject.Controllers
 
 			if (customerFee > 0)
 			{
-				feeParts.Add($"رسوم على العميل: {customerFee:N2}");
+				feeParts.Add(keptVisitFee
+					? $"رسوم الزيارة المدفوعة ({visitFeePaid:N2}) لا تُرجع وسُجلت كرسوم إلغاء"
+					: $"رسوم على العميل: {customerFee:N2}");
 			}
 
 			await _project.SaveAsync();
@@ -544,6 +568,13 @@ namespace KitchenProject.Controllers
 			return list;
 		}
 
+		// صافي رسوم الزيارة المحصّلة على المشروع (بدون الصكوك الراجعة)
+		private Task<decimal> VisitFeePaidAsync(Guid projectId) =>
+			_project.Entity.GetWhere(p => p.Id == projectId)
+				.SelectMany(p => p.CustomerPayments)
+				.Where(x => x.IsVisitFee && !(x.Payment == PaymentMethod.Chek && x.ChequeStatus == ChequeStatus.Bounced))
+				.SumAsync(x => x.IsRefund ? -x.Amount : x.Amount);
+
 		private Task<string> GenerateProjectNoAsync() =>
 			DocumentNumbers.NextAsync(_project.Entity.GetAll().Select(p => p.ProjectNo), "PRJ-");
 
@@ -561,27 +592,45 @@ namespace KitchenProject.Controllers
 
 		private async Task ValidateTeamMembersAsync(Project project,
 			string? existingSalesUserId = null,
-			string? existingEngineerUserId = null,
 			string? existingDesignerUserId = null)
 		{
 			project.SalesUserId = string.IsNullOrWhiteSpace(project.SalesUserId) ? null : project.SalesUserId;
-			project.EngineerUserId = string.IsNullOrWhiteSpace(project.EngineerUserId) ? null : project.EngineerUserId;
 			project.DesignerUserId = string.IsNullOrWhiteSpace(project.DesignerUserId) ? null : project.DesignerUserId;
+			// مهندس المعاينة هو نفسه المصمم
+			project.EngineerUserId = project.DesignerUserId;
 
-			var checks = new (string? UserId, string? ExistingUserId, string Field, string Role, string Error)[]
+			if (project.SalesUserId != null && project.SalesUserId != existingSalesUserId
+				&& !await _lookup.IsEligibleUserAsync(project.SalesUserId, AppRoles.Sales))
 			{
-				(project.SalesUserId, existingSalesUserId, nameof(Project.SalesUserId), AppRoles.Sales, "المستخدم المختار في خانة المبيعات غير فعال أو لا يملك صلاحية المبيعات"),
-				(project.EngineerUserId, existingEngineerUserId, nameof(Project.EngineerUserId), AppRoles.Engineer, "المستخدم المختار في خانة المهندس غير فعال أو لا يملك صلاحية المهندس"),
-				(project.DesignerUserId, existingDesignerUserId, nameof(Project.DesignerUserId), AppRoles.Designer, "المستخدم المختار في خانة المصمم غير فعال أو لا يملك صلاحية المصمم")
-			};
+				ModelState.AddModelError(nameof(Project.SalesUserId), "المستخدم المختار في خانة المبيعات غير فعال أو لا يملك صلاحية المبيعات");
+			}
 
-			foreach (var check in checks)
+			if (project.DesignerUserId != null && project.DesignerUserId != existingDesignerUserId
+				&& !await _lookup.IsEligibleUserAsync(project.DesignerUserId, AppRoles.Designer, AppRoles.Engineer))
 			{
-				if (check.UserId != null && check.UserId != check.ExistingUserId
-					&& !await _lookup.IsEligibleUserAsync(check.UserId, check.Role))
-				{
-					ModelState.AddModelError(check.Field, check.Error);
-				}
+				ModelState.AddModelError(nameof(Project.DesignerUserId), "المستخدم المختار في خانة المصمم / مهندس المعاينة غير فعال أو لا يملك هذه الصلاحية");
+			}
+		}
+
+		// الباقة المختارة: رسوم الزيارة تساوي سعر الباقة إذا لم تُكتب قيمة أخرى
+		private async Task ApplyDesignPackageAsync(Project project)
+		{
+			if (project.DesignPackageId == null || project.DesignPackageId == Guid.Empty)
+			{
+				project.DesignPackageId = null;
+				return;
+			}
+
+			var package = await _package.Entity.GetByIdAsync(project.DesignPackageId.Value);
+			if (package == null)
+			{
+				ModelState.AddModelError(nameof(Project.DesignPackageId), "الباقة المختارة غير موجودة");
+				return;
+			}
+
+			if (project.VisitFee <= 0)
+			{
+				project.VisitFee = package.Price;
 			}
 		}
 
@@ -598,14 +647,18 @@ namespace KitchenProject.Controllers
 				project.SalesUserId,
 				includeCurrentTeamSelection && ModelState.GetFieldValidationState(nameof(Project.SalesUserId)) != ModelValidationState.Invalid,
 				AppRoles.Sales);
-			ViewBag.EngineerUsers = await _lookup.UsersAsync(
-				project.EngineerUserId,
-				includeCurrentTeamSelection && ModelState.GetFieldValidationState(nameof(Project.EngineerUserId)) != ModelValidationState.Invalid,
-				AppRoles.Engineer);
 			ViewBag.DesignerUsers = await _lookup.UsersAsync(
 				project.DesignerUserId,
 				includeCurrentTeamSelection && ModelState.GetFieldValidationState(nameof(Project.DesignerUserId)) != ModelValidationState.Invalid,
-				AppRoles.Designer);
+				AppRoles.Designer, AppRoles.Engineer);
+
+			var packages = await _package.Entity.GetWhere(p => p.IsActive || p.Id == project.DesignPackageId)
+				.OrderBy(p => p.SortOrder).ThenBy(p => p.Name)
+				.Select(p => new { p.Id, p.Name, p.Price, p.Description })
+				.ToListAsync();
+			ViewBag.DesignPackages = new SelectList(packages.Select(p => new { p.Id, Text = $"{p.Name} — {p.Price:N2}" }), "Id", "Text", project.DesignPackageId);
+			ViewBag.DesignPackagePrices = packages.ToDictionary(p => p.Id.ToString(), p => p.Price);
+			ViewBag.DesignPackageDescriptions = packages.ToDictionary(p => p.Id.ToString(), p => p.Description ?? "");
 			ViewBag.StatusList = LookupService.EnumList<ProjectStatus>(project.Status);
 		}
 	}

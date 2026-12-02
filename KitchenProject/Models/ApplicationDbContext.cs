@@ -29,6 +29,7 @@ namespace KitchenProject.Models
 		public DbSet<Supplier> Suppliers { get; set; }
 		public DbSet<Item> Items { get; set; }
 		public DbSet<ItemGroup> ItemGroups { get; set; }
+		public DbSet<DesignPackage> DesignPackages { get; set; }
 		public DbSet<Warehouse> Warehouses { get; set; }
 		public DbSet<StockTransaction> StockTransactions { get; set; }
 		public DbSet<Purchase> Purchases { get; set; }
@@ -218,6 +219,11 @@ namespace KitchenProject.Models
 
 			modelBuilder.Entity<Item>().HasIndex(x => x.Code).IsUnique();
 			modelBuilder.Entity<ItemGroup>().HasIndex(x => x.Code).IsUnique();
+
+			modelBuilder.Entity<DesignPackage>().Property(x => x.Id).HasDefaultValueSql("NEWID()");
+			modelBuilder.Entity<Project>()
+				.HasOne(x => x.DesignPackage).WithMany()
+				.HasForeignKey(x => x.DesignPackageId).OnDelete(DeleteBehavior.Restrict);
 
 			modelBuilder.Entity<QuoteItem>()
 				.HasOne(x => x.Item).WithMany()

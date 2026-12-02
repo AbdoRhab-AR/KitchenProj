@@ -191,11 +191,26 @@ namespace KitchenProject.Controllers
 				contract.Created = DateTime.UtcNow;
 				contract.PaidAmount = 0;
 
+				// الزبون كمّل: رسوم الزيارة المدفوعة تُخصم من العقد (تُربط به كدفعة محصّلة)
+				var visitFees = await _payment.Entity
+					.GetWhere(p => p.ProjectId == contract.ProjectId && p.IsVisitFee && p.ContractId == null)
+					.ToListAsync();
+				foreach (var fee in visitFees)
+				{
+					fee.ContractId = contract.Id;
+					fee.Modified = DateTime.UtcNow;
+				}
+				contract.PaidAmount = visitFees
+					.Where(p => !(p.Payment == PaymentMethod.Chek && p.ChequeStatus == ChequeStatus.Bounced))
+					.Sum(p => p.IsRefund ? -p.Amount : p.Amount);
+
 				_contract.Entity.Insert(contract);
 				await ApplyToProjectAsync(contract);
 				await _contract.SaveAsync();
 
-				TempData["Success"] = $"تم إنشاء العقد {contract.ContractNo} بنجاح";
+				TempData["Success"] = contract.PaidAmount > 0
+					? $"تم إنشاء العقد {contract.ContractNo} بنجاح، وخُصمت رسوم الزيارة المدفوعة ({contract.PaidAmount:N2}) من قيمته"
+					: $"تم إنشاء العقد {contract.ContractNo} بنجاح";
 				return RedirectToAction(nameof(Details), new { id = contract.Id });
 			}
 

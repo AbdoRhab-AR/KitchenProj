@@ -36,6 +36,8 @@ namespace KitchenProject.Models.Entities
 
 		// إرجاع مبلغ للعميل (سند صرف لعميل)
 		public bool IsRefund { get; set; }
+		// رسوم الزيارة والتصميم: تُربط بأول عقد للمشروع (تُخصم منه)، وإذا أُلغي المشروع لا تُرجع
+		public bool IsVisitFee { get; set; }
 
 		// حساب الخزنة أو البنك المختار في شجرة الحسابات (اختياري)
 		public Guid? CashAccountId { get; set; }

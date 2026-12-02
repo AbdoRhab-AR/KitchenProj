@@ -47,6 +47,15 @@ namespace KitchenProject.Models.Entities
 		[Column(TypeName = "decimal(18,2)")]
 		public decimal FinalAmount { get; set; }
 
+		// باقة التصميم المختارة قبل المعاينة، ورسوم الزيارة (سعر الباقة افتراضياً)
+		[ValidateNever]
+		public DesignPackage? DesignPackage { get; set; }
+		public Guid? DesignPackageId { get; set; }
+
+		[Range(0, 100000000, ErrorMessage = "رسوم الزيارة لا يمكن أن تكون سالبة")]
+		[Column(TypeName = "decimal(18,2)")]
+		public decimal VisitFee { get; set; }
+
 		// رسوم الإلغاء المستحقة على العميل (اختيارية عند إلغاء المشروع)
 		[Range(0, 100000000, ErrorMessage = "رسوم الإلغاء لا يمكن أن تكون سالبة")]
 		[Column(TypeName = "decimal(18,2)")]

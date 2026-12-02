@@ -30,12 +30,13 @@ namespace KitchenProject.Controllers
 		}
 
 		// GET: SiteVisits
-		public async Task<IActionResult> Index(string? searchString, SiteVisitStatus? status, Guid? projectId, int page = 1)
+		public async Task<IActionResult> Index(string? searchString, SiteVisitStatus? status, Guid? projectId, bool toConfirm = false, int page = 1)
 		{
 			ViewBag.ActivePage = "SiteVisits";
 			ViewBag.SearchString = searchString;
 			ViewBag.Status = status;
 			ViewBag.ProjectId = projectId;
+			ViewBag.ToConfirm = toConfirm;
 
 			var query = _visit.Entity.Include(v => v.Project, v => v.Project.Customer, v => v.Engineer!, v => v.Engineer!.UserProfile!);
 
@@ -67,6 +68,11 @@ namespace KitchenProject.Controllers
 				query = query.Where(v => v.Status == status.Value);
 			}
 
+			if (toConfirm)
+			{
+				query = query.Where(v => v.Status == SiteVisitStatus.Scheduled && v.CustomerConfirmedAt == null);
+			}
+
 			var totalCount = await query.CountAsync();
 			int pageSize = await _lookup.PageSizeAsync();
 			var visits = await query.OrderByDescending(v => v.VisitDate)
@@ -84,6 +90,7 @@ namespace KitchenProject.Controllers
 			ViewBag.TodayCount = await all.CountAsync(v => v.VisitDate >= today && v.VisitDate < today.AddDays(1));
 			ViewBag.UpcomingCount = await all.CountAsync(v => v.Status == SiteVisitStatus.Scheduled && v.VisitDate >= today);
 			ViewBag.CompletedCount = await all.CountAsync(v => v.Status == SiteVisitStatus.Completed || v.Status == SiteVisitStatus.Approved);
+			ViewBag.ToConfirmCount = await all.CountAsync(v => v.Status == SiteVisitStatus.Scheduled && v.CustomerConfirmedAt == null);
 
 			ViewBag.StatusList = LookupService.EnumList(status);
 
@@ -106,7 +113,7 @@ namespace KitchenProject.Controllers
 			{
 				// مهندس المشروع هو الافتراضي للمعاينة إن كان مؤهلاً
 				var defaultEngineerId = await _project.Entity.GetWhere(p => p.Id == projectId.Value)
-					.Select(p => p.EngineerUserId).FirstOrDefaultAsync();
+					.Select(p => p.DesignerUserId ?? p.EngineerUserId).FirstOrDefaultAsync();
 				if (await _lookup.IsEligibleUserAsync(defaultEngineerId, AppRoles.Engineer, AppRoles.Designer))
 				{
 					model.EngineerId = defaultEngineerId;
@@ -145,7 +152,7 @@ namespace KitchenProject.Controllers
 
 				await _visit.SaveAsync();
 
-				TempData["Success"] = "تم تسجيل موعد المعاينة بنجاح";
+				TempData["Success"] = "تم تحديد موعد المعاينة، وبانتظار اتصال المبيعات بالزبون لتأكيده";
 				return RedirectToAction("Details", "Projects", new { id = visit.ProjectId });
 			}
 
@@ -187,7 +194,7 @@ namespace KitchenProject.Controllers
 			}
 
 			var existing = await _visit.Entity.GetWhere(v => v.Id == id)
-				.Select(v => new { v.Created, v.EngineerId })
+				.Select(v => new { v.Created, v.EngineerId, v.VisitDate, v.CustomerConfirmedAt, v.CustomerConfirmedBy, v.ConfirmationNote })
 				.FirstOrDefaultAsync();
 			if (existing == null)
 			{
@@ -217,6 +224,13 @@ namespace KitchenProject.Controllers
 
 				visit.Created = existing.Created;
 				visit.Modified = DateTime.UtcNow;
+
+				// تأكيد الزبون يبقى كما هو، إلا إذا تغيّر الموعد فيحتاج اتصالاً جديداً من المبيعات
+				var dateChanged = visit.VisitDate != existing.VisitDate;
+				visit.CustomerConfirmedAt = dateChanged ? null : existing.CustomerConfirmedAt;
+				visit.CustomerConfirmedBy = dateChanged ? null : existing.CustomerConfirmedBy;
+				visit.ConfirmationNote = dateChanged ? null : existing.ConfirmationNote;
+
 				_visit.Entity.Update(visit);
 
 				if (visit.Status == SiteVisitStatus.Approved)
@@ -227,13 +241,51 @@ namespace KitchenProject.Controllers
 
 				await _visit.SaveAsync();
 
-				TempData["Success"] = "تم تحديث بيانات المعاينة بنجاح";
+				TempData["Success"] = dateChanged && existing.CustomerConfirmedAt != null
+					? "تم تحديث المعاينة. تغيّر الموعد، فعلى المبيعات الاتصال بالزبون وتأكيده من جديد"
+					: "تم تحديث بيانات المعاينة بنجاح";
 				return RedirectToAction("Details", "Projects", new { id = visit.ProjectId });
 			}
 
 			ViewBag.Pics = FileUploads.GetPics(_env, "visit", visit.Id);
 			await FillSelectListsAsync(visit, includeCurrentSelection: true);
 			return View(visit);
+		}
+
+		// POST: SiteVisits/Confirm/5
+		// المبيعات اتصلت بالزبون واتفقت معه على موعد الزيارة الذي حدده المصمم
+		[HttpPost]
+		[ValidateAntiForgeryToken]
+		public async Task<IActionResult> Confirm(Guid id, string? note, string? returnUrl)
+		{
+			var visit = await _visit.Entity.GetByIdAsync(id);
+			if (visit == null)
+			{
+				return NotFound();
+			}
+
+			if (visit.Status == SiteVisitStatus.Cancelled)
+			{
+				TempData["Error"] = "لا يمكن تأكيد معاينة ملغاة";
+			}
+			else
+			{
+				note = string.IsNullOrWhiteSpace(note) ? null : note.Trim();
+				if (note?.Length > 250) note = note[..250];
+
+				visit.CustomerConfirmedAt = DateTime.UtcNow;
+				visit.CustomerConfirmedBy = User.Identity?.Name;
+				visit.ConfirmationNote = note;
+				visit.Modified = DateTime.UtcNow;
+				await _visit.SaveAsync();
+				TempData["Success"] = $"تم تأكيد موعد المعاينة ({visit.VisitDate:yyyy/MM/dd hh:mm tt}) مع الزبون";
+			}
+
+			if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
+			{
+				return LocalRedirect(returnUrl);
+			}
+			return RedirectToAction(nameof(Index));
 		}
 
 		// POST: SiteVisits/Delete/5
@@ -269,7 +321,7 @@ namespace KitchenProject.Controllers
 				&& visit.EngineerId != existingEngineerId
 				&& !await _lookup.IsEligibleUserAsync(visit.EngineerId, AppRoles.Engineer, AppRoles.Designer))
 			{
-				ModelState.AddModelError(nameof(SiteVisit.EngineerId), "المستخدم المختار غير فعال أو لا يملك صلاحية مهندس أو مصمم");
+				ModelState.AddModelError(nameof(SiteVisit.EngineerId), "المستخدم المختار غير فعال أو لا يملك صلاحية المصمم / مهندس المعاينة");
 			}
 		}
 

@@ -16,15 +16,16 @@ namespace KitchenProject.Classes
 		public const string Accountant = "Accountant";
 
 		// الأدوار التي يمكن إسنادها من شاشة المستخدمين (المبرمج مخفي)
-		public static readonly string[] Assignable = { Admin, Sales, Engineer, Designer, Warehouse, Accountant };
+		// مهندس المعاينة هو نفسه المصمم: دور "Engineer" باقٍ للتوافق فقط ولا يُسند لمستخدمين جدد
+		public static readonly string[] Assignable = { Admin, Sales, Designer, Warehouse, Accountant };
 
 		public static readonly Dictionary<string, string> Names = new()
 		{
 			[Prog] = "المبرمج",
 			[Admin] = "المدير",
 			[Sales] = "المبيعات",
-			[Engineer] = "مهندس",
-			[Designer] = "مصمم",
+			[Engineer] = "مصمم / مهندس معاينة",
+			[Designer] = "مصمم / مهندس معاينة",
 			[Warehouse] = "أمين المخزن",
 			[Accountant] = "المحاسب"
 		};
@@ -49,9 +50,10 @@ namespace KitchenProject.Classes
 		// "Controller:view" = اطلاع فقط، و "Controller:view|Action" = اطلاع + إجراءات محددة
 		private static readonly Dictionary<string, string[]> Screens = new()
 		{
-			[Sales] = new[] { "Customers", "Projects", "SiteVisits", "Quotes", "Contracts", "Payments" },
+			// المصمم يحدد موعد المعاينة، والمبيعات تتصل بالزبون وتؤكده (Confirm)
+			[Sales] = new[] { "Customers", "Projects", "SiteVisits:view|Confirm", "DesignPackages:view", "Quotes", "Contracts", "Payments" },
 			[Engineer] = new[] { "Projects:view|UploadPics|DeletePic", "SiteVisits", "Quotes:view", "Contracts:view", "Items:view", "Stock:view|Issue", "MaterialRequests:view|Create|Cancel" },
-			[Designer] = new[] { "Projects:view|UploadPics|DeletePic", "SiteVisits", "Quotes", "Contracts:view", "Items:view", "MaterialRequests:view|Create|Cancel" },
+			[Designer] = new[] { "Projects:view|UploadPics|DeletePic", "SiteVisits", "DesignPackages:view", "Quotes", "Contracts:view", "Items:view", "Stock:view|Issue", "MaterialRequests:view|Create|Cancel" },
 			[Warehouse] = new[] { "Items", "ItemGroups", "Stock", "Purchases", "Suppliers", "SupplierPayments", "Warehouses", "MaterialRequests:view|Create|Cancel|Issue|ToPurchase" },
 			[Accountant] = new[] { "Payments", "SupplierPayments", "Expenses", "Reports", "Accounting", "Contracts:view", "Quotes:view", "Purchases:view|AddPayment|DeletePayment", "Suppliers:view", "Items:view", "Stock:view", "MaterialRequests:view" }
 		};

@@ -31,5 +31,12 @@ namespace KitchenProject.Models.Entities
 		public string? Notes { get; set; }
 		public SiteVisitStatus Status { get; set; } = SiteVisitStatus.Scheduled;
 
+		// المصمم يحدد الموعد، والمبيعات تتصل بالزبون وتؤكده
+		public DateTime? CustomerConfirmedAt { get; set; }
+		[MaxLength(100)]
+		public string? CustomerConfirmedBy { get; set; }
+		[MaxLength(250)]
+		public string? ConfirmationNote { get; set; }
+
 	}
 }

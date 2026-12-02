@@ -119,11 +119,39 @@ namespace KitchenProject.Controllers
 		}
 
 		// GET: Payments/Create?projectId=5  أو  ?contractId=5  أو  ?isRefund=true
-		public async Task<IActionResult> Create(Guid? projectId, Guid? contractId, bool isRefund = false)
+		public async Task<IActionResult> Create(Guid? projectId, Guid? contractId, bool isRefund = false, bool visitFee = false)
 		{
 			ViewBag.ActivePage = "Payments";
 
 			string? defaultNotes = null;
+			if (visitFee && projectId.HasValue && !isRefund)
+			{
+				// رسوم الزيارة والتصميم قبل المعاينة: بدون عقد، وتُخصم لاحقاً من أول عقد للمشروع
+				var p = await _project.Entity.GetWhere(x => x.Id == projectId.Value)
+					.Select(x => new
+					{
+						x.VisitFee,
+						PackageName = x.DesignPackage != null ? x.DesignPackage.Name : null,
+						Paid = x.CustomerPayments
+							.Where(c => c.IsVisitFee && !(c.Payment == PaymentMethod.Chek && c.ChequeStatus == ChequeStatus.Bounced))
+							.Sum(c => (decimal?)(c.IsRefund ? -c.Amount : c.Amount)) ?? 0
+					})
+					.FirstOrDefaultAsync();
+				if (p != null)
+				{
+					ViewBag.SuggestedAmount = Math.Max(0, p.VisitFee - p.Paid);
+					var model0 = new CustomerPayment
+					{
+						ReceiptNo = await GenerateNoAsync(),
+						ProjectId = projectId.Value,
+						IsVisitFee = true,
+						Notes = "رسوم الزيارة والتصميم" + (p.PackageName != null ? $" - {p.PackageName}" : "")
+					};
+					await FillSelectListsAsync(model0);
+					return View(model0);
+				}
+			}
+
 			if (contractId.HasValue)
 			{
 				var contract = await _contract.Entity.GetWhere(c => c.Id == contractId.Value)

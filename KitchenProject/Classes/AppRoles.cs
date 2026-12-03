@@ -14,10 +14,11 @@ namespace KitchenProject.Classes
 		public const string Designer = "Designer";
 		public const string Warehouse = "Warehouse";
 		public const string Accountant = "Accountant";
+		public const string Production = "Production";
 
 		// الأدوار التي يمكن إسنادها من شاشة المستخدمين (المبرمج مخفي)
 		// مهندس المعاينة هو نفسه المصمم: دور "Engineer" باقٍ للتوافق فقط ولا يُسند لمستخدمين جدد
-		public static readonly string[] Assignable = { Admin, Sales, Designer, Warehouse, Accountant };
+		public static readonly string[] Assignable = { Admin, Sales, Designer, Production, Warehouse, Accountant };
 
 		public static readonly Dictionary<string, string> Names = new()
 		{
@@ -26,6 +27,7 @@ namespace KitchenProject.Classes
 			[Sales] = "المبيعات",
 			[Engineer] = "مصمم / مهندس معاينة",
 			[Designer] = "مصمم / مهندس معاينة",
+			[Production] = "مسؤول التنفيذ",
 			[Warehouse] = "أمين المخزن",
 			[Accountant] = "المحاسب"
 		};
@@ -52,8 +54,11 @@ namespace KitchenProject.Classes
 		{
 			// المصمم يحدد موعد المعاينة، والمبيعات تتصل بالزبون وتؤكده (Confirm)
 			[Sales] = new[] { "Customers", "Projects", "SiteVisits:view|Confirm", "DesignPackages:view", "Quotes", "Contracts", "Payments" },
-			[Engineer] = new[] { "Projects:view|UploadPics|DeletePic", "SiteVisits", "Quotes:view", "Contracts:view", "Items:view", "Stock:view|Issue", "MaterialRequests:view|Create|Cancel" },
-			[Designer] = new[] { "Projects:view|UploadPics|DeletePic", "SiteVisits", "DesignPackages:view", "Quotes", "Contracts:view", "Items:view", "Stock:view|Issue", "MaterialRequests:view|Create|Cancel" },
+			// المصمم يقيس ويصمم ويعمل عرض السعر فقط، وطلب المواد من شغل مسؤول التنفيذ
+			[Engineer] = new[] { "Projects:view|UploadPics|DeletePic", "SiteVisits", "Quotes:view", "Contracts:view", "Items:view" },
+			[Designer] = new[] { "Projects:view|UploadPics|DeletePic", "SiteVisits", "DesignPackages:view", "Quotes", "Contracts:view", "Items:view" },
+			// مسؤول التنفيذ يشوف المشروع وعرضه ويطلب المواد، وأمين المخزن يصرفها بعد الاعتماد
+			[Production] = new[] { "Quotes:view", "Contracts:view", "Items:view", "Stock:view", "MaterialRequests:view|Create|Cancel" },
 			[Warehouse] = new[] { "Items", "ItemGroups", "Stock", "Purchases", "Suppliers", "SupplierPayments", "Warehouses", "MaterialRequests:view|Create|Cancel|Issue|ToPurchase" },
 			[Accountant] = new[] { "Payments", "SupplierPayments", "Expenses", "Workers", "Reports", "Accounting", "Contracts:view", "Quotes:view", "Purchases:view|AddPayment|DeletePayment", "Suppliers:view", "Items:view", "Stock:view", "MaterialRequests:view" }
 		};
@@ -94,7 +99,8 @@ namespace KitchenProject.Classes
 			("2f1d6c3a-0b7e-4a51-9d0e-1a2b3c4d5e03", Engineer,   "a7c1e3f5-1111-4a00-8000-000000000003"),
 			("2f1d6c3a-0b7e-4a51-9d0e-1a2b3c4d5e04", Designer,   "a7c1e3f5-1111-4a00-8000-000000000004"),
 			("2f1d6c3a-0b7e-4a51-9d0e-1a2b3c4d5e05", Warehouse,  "a7c1e3f5-1111-4a00-8000-000000000005"),
-			("2f1d6c3a-0b7e-4a51-9d0e-1a2b3c4d5e06", Accountant, "a7c1e3f5-1111-4a00-8000-000000000006")
+			("2f1d6c3a-0b7e-4a51-9d0e-1a2b3c4d5e06", Accountant, "a7c1e3f5-1111-4a00-8000-000000000006"),
+			("2f1d6c3a-0b7e-4a51-9d0e-1a2b3c4d5e07", Production, "a7c1e3f5-1111-4a00-8000-000000000007")
 		};
 	}
 }

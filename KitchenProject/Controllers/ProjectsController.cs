@@ -145,7 +145,7 @@ namespace KitchenProject.Controllers
 				.ToListAsync();
 
 			// طلبات التوريد (المواد) الخاصة بالمشروع
-			// (المهندس والمصمم يرون طلباتهم فقط، كما في شاشة الطلبات)
+			// (مسؤول التنفيذ يرى طلباته فقط، كما في شاشة الطلبات)
 			var seesAllRequests = AppRoles.CanAccess(User, "MaterialRequests", "Issue") || User.IsInRole(AppRoles.Accountant);
 			var me = User.FindFirstValue(ClaimTypes.NameIdentifier);
 			ViewBag.MaterialRequests = AppRoles.CanAccess(User, "MaterialRequests")

@@ -4261,6 +4261,13 @@ namespace KitchenProject.Migrations
                             ConcurrencyStamp = "a7c1e3f5-1111-4a00-8000-000000000006",
                             Name = "Accountant",
                             NormalizedName = "ACCOUNTANT"
+                        },
+                        new
+                        {
+                            Id = "2f1d6c3a-0b7e-4a51-9d0e-1a2b3c4d5e07",
+                            ConcurrencyStamp = "a7c1e3f5-1111-4a00-8000-000000000007",
+                            Name = "Production",
+                            NormalizedName = "PRODUCTION"
                         });
                 });
 

@@ -10,7 +10,7 @@ namespace KitchenProject.Controllers
 {
 	[ViewLayout("_DashboardLayout")]
 
-	// طلبات المواد الداخلية: طلب (مهندس/مصمم/مخزن) ← اعتماد المدير ← صرف من المخزن، أو تحويل النقص لفاتورة شراء
+	// طلبات المواد الداخلية: طلب (مسؤول التنفيذ / المخزن) ← اعتماد المدير ← صرف من المخزن، أو تحويل النقص لفاتورة شراء
 	public class MaterialRequestsController : Controller
 	{
 		private readonly IUnitOfWork<MaterialRequest> _request;

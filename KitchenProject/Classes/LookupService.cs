@@ -366,7 +366,7 @@ namespace KitchenProject.Classes
 				{
 					alerts.Add(new AppAlert(
 						$"{pendingRequests} طلبات مواد بانتظار اعتمادك",
-						"مرفوعة من المهندسين والمصممين",
+						"مرفوعة من مسؤولي التنفيذ",
 						"MaterialRequests", "Index", new() { ["status"] = "Pending" },
 						"fa-clipboard-check text-warning"));
 				}

@@ -8,8 +8,8 @@ namespace KitchenProject.Controllers
 {
 	[ViewLayout("_DashboardLayout")]
 
-	// باقات التصميم التي تعرضها المبيعات على الزبون قبل الخروج للمعاينة
-	// سعر الباقة = رسوم الزيارة والتصميم (تُخصم من العقد إذا كمّل الزبون، ولا تُرجع إذا لم يكمّل)
+	// باقات التصميم التي تعرضها المبيعات على الزبون قبل الخروج لأخذ القياسات
+	// سعر الباقة = رسوم الزيارة والتصميم (تُخصم من كراسة المواصفات إذا كمّل الزبون، ولا تُرجع إذا لم يكمّل)
 	public class DesignPackagesController : Controller
 	{
 		private readonly IUnitOfWork<DesignPackage> _package;

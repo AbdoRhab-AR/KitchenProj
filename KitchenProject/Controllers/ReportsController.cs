@@ -111,7 +111,7 @@ namespace KitchenProject.Controllers
 			return View(await MovesAsync(from, to, kind, method));
 		}
 
-		// أعمار الديون: العقود المتأخرة عن السداد (عملاء) وفواتير المشتريات غير المسددة (موردين)
+		// أعمار الديون: كراسات المواصفات المتأخرة عن السداد (عملاء) وفواتير المشتريات غير المسددة (موردين)
 		private async Task<List<AgingRow>> BuildAgingAsync(string kind, DateTime asOf)
 		{
 			asOf = asOf.Date;

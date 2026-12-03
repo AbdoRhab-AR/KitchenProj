@@ -12,7 +12,7 @@ namespace KitchenProject.Models.Entities
 		[Display(Name = "Projects")]
 		public Guid ProjectId { get; set; }
 
-		// عرض السعر المعتمد الذي بُني عليه العقد (اختياري)
+		// عرض السعر المعتمد الذي بُني عليه كراسة المواصفات (اختياري)
 		[ValidateNever]
 		public Quote? Quote { get; set; }
 		public Guid? QuoteId { get; set; }

@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace KitchenProject.Classes
 {
-	// ربح المشاريع: قيمة البيع (العقود) مقابل تكلفة الخامات المصروفة ومصروفات المشروع
+	// ربح المشاريع: قيمة البيع (كراسات المواصفات) مقابل تكلفة الخامات المصروفة ومصروفات المشروع
 	// نفس المعادلة تُستخدم في صفحة المشروع وتقرير الأرباح وفاتورة التكلفة ولوحة التحكم
 	public class ProfitService
 	{
@@ -28,7 +28,7 @@ namespace KitchenProject.Classes
 			_wage = wage;
 		}
 
-		// قيمة البيع: مجموع العقود غير الملغاة، وإلا للملغى رسوم الإلغاء، وإلا القيمة النهائية، وإلا التقديرية
+		// قيمة البيع: مجموع كراسات المواصفات غير الملغاة، وإلا للملغى رسوم الإلغاء، وإلا القيمة النهائية، وإلا التقديرية
 		public static decimal SaleValue(decimal contracts, decimal finalAmount, decimal estimated,
 			ProjectStatus status = ProjectStatus.New, decimal cancellationFee = 0) =>
 			status == ProjectStatus.Cancelled

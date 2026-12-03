@@ -34,7 +34,7 @@
             <span class="text-muted d-block">المستند</span>
             @if (Model.SourceType == "Contract" && Model.SourceId.HasValue)
             {
-                <a asp-controller="Contracts" asp-action="Details" asp-route-id="@Model.SourceId" class="fw-bold">فتح العقد</a>
+                <a asp-controller="Contracts" asp-action="Details" asp-route-id="@Model.SourceId" class="fw-bold">فتح كراسة المواصفات</a>
             }
             else if (Model.SourceType == "Purchase" && Model.SourceId.HasValue)
             {

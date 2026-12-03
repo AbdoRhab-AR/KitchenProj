@@ -130,11 +130,11 @@ namespace KitchenProject.Controllers
 				ContractNo = await GenerateContractNoAsync(),
 				ProjectId = projectId ?? Guid.Empty,
 				StartDate = DateTime.Today,
-				// العقد يُنشأ عادة بعد توقيع الزبون، فيبدأ "ساري" بدل ما يبدلها الموظف بإيده
+				// كراسة المواصفات تُنشأ عادة بعد توقيع الزبون، فيبدأ "ساري" بدل ما يبدلها الموظف بإيده
 				Status = ContractStatuses.Active
 			};
 
-			// من صفحة المشروع: نختار آخر عرض سعر معتمد ما عليهوش عقد، فتتعبى القيمة والبنود وحدها
+			// من صفحة المشروع: نختار آخر عرض سعر معتمد ما عليهوش كراسة مواصفات، فتتعبى القيمة والبنود وحدها
 			if (!quoteId.HasValue && projectId.HasValue)
 			{
 				quoteId = await _quote.Entity
@@ -203,7 +203,7 @@ namespace KitchenProject.Controllers
 				contract.Created = DateTime.UtcNow;
 				contract.PaidAmount = 0;
 
-				// الزبون كمّل: رسوم الزيارة المدفوعة تُخصم من العقد (تُربط به كدفعة محصّلة)
+				// الزبون كمّل: رسوم الزيارة المدفوعة تُخصم من كراسة المواصفات (تُربط به كدفعة محصّلة)
 				var visitFees = await _payment.Entity
 					.GetWhere(p => p.ProjectId == contract.ProjectId && p.IsVisitFee && p.ContractId == null)
 					.ToListAsync();
@@ -221,8 +221,8 @@ namespace KitchenProject.Controllers
 				await _contract.SaveAsync();
 
 				TempData["Success"] = contract.PaidAmount > 0
-					? $"تم إنشاء العقد {contract.ContractNo} بنجاح، وخُصمت رسوم الزيارة المدفوعة ({contract.PaidAmount:N2}) من قيمته"
-					: $"تم إنشاء العقد {contract.ContractNo} بنجاح";
+					? $"تم إنشاء كراسة المواصفات {contract.ContractNo} بنجاح، وخُصمت رسوم الزيارة المدفوعة ({contract.PaidAmount:N2}) من قيمته"
+					: $"تم إنشاء كراسة المواصفات {contract.ContractNo} بنجاح";
 				return RedirectToAction(nameof(Details), new { id = contract.Id });
 			}
 
@@ -305,7 +305,7 @@ namespace KitchenProject.Controllers
 
 				FileUploads.Delete(oldFileToDelete, _env);
 
-				TempData["Success"] = $"تم تحديث العقد {contract.ContractNo} بنجاح";
+				TempData["Success"] = $"تم تحديث كراسة المواصفات {contract.ContractNo} بنجاح";
 				return RedirectToAction(nameof(Details), new { id = contract.Id });
 			}
 
@@ -321,13 +321,13 @@ namespace KitchenProject.Controllers
 			var contract = await _contract.Entity.GetByIdAsync(id);
 			if (contract == null)
 			{
-				TempData["Error"] = "تعذر العثور على العقد المراد حذفه";
+				TempData["Error"] = "تعذر العثور على كراسة المواصفات المرادة حذفه";
 				return RedirectToAction(nameof(Index));
 			}
 
 			if (await _payment.Entity.GetAll().AnyAsync(p => p.ContractId == id))
 			{
-				TempData["Error"] = $"لا يمكن حذف العقد {contract.ContractNo} لوجود دفعات مسجلة عليه. يمكنك تغيير حالته إلى (ملغى).";
+				TempData["Error"] = $"لا يمكن حذف كراسة المواصفات {contract.ContractNo} لوجود دفعات مسجلة عليه. يمكنك تغيير حالته إلى (ملغى).";
 				return RedirectToAction(nameof(Details), new { id });
 			}
 
@@ -335,7 +335,7 @@ namespace KitchenProject.Controllers
 			await _contract.SaveAsync();
 			FileUploads.Delete(contract.ContractFilePath, _env);
 
-			TempData["Success"] = $"تم حذف العقد {contract.ContractNo} بنجاح";
+			TempData["Success"] = $"تم حذف كراسة المواصفات {contract.ContractNo} بنجاح";
 			return RedirectToAction("Details", "Projects", new { id = contract.ProjectId });
 		}
 
@@ -358,7 +358,7 @@ namespace KitchenProject.Controllers
 		private Task<string> GenerateContractNoAsync() =>
 			DocumentNumbers.NextAsync(_contract.Entity.GetAll().Select(c => c.ContractNo), "CT-");
 
-		// العقد يحدد القيمة النهائية للمشروع وموعد التسليم وينقله لمرحلة التعاقد
+		// كراسة المواصفات تحدد القيمة النهائية للمشروع وموعد التسليم وينقله لمرحلة التعاقد
 		private async Task ApplyToProjectAsync(Contract contract)
 		{
 			if (contract.Status == ContractStatuses.Cancelled)
@@ -381,7 +381,7 @@ namespace KitchenProject.Controllers
 				ModelState.AddModelError(nameof(Contract.ProjectId), "يجب اختيار المشروع");
 
 			if (contract.TotalAmount <= 0)
-				ModelState.AddModelError(nameof(Contract.TotalAmount), "قيمة العقد يجب أن تكون أكبر من صفر");
+				ModelState.AddModelError(nameof(Contract.TotalAmount), "قيمة كراسة المواصفات يجب أن تكون أكبر من صفر");
 
 			if (string.IsNullOrEmpty(contract.Status) || !ContractStatuses.Names.ContainsKey(contract.Status))
 				ModelState.AddModelError(nameof(Contract.Status), "حالة غير صالحة");
@@ -397,9 +397,9 @@ namespace KitchenProject.Controllers
 				if (quote == null || quote.ProjectId != contract.ProjectId)
 					ModelState.AddModelError(nameof(Contract.QuoteId), "عرض السعر لا يتبع هذا المشروع");
 				else if (quote.Status != DesignStatus.Approved)
-					ModelState.AddModelError(nameof(Contract.QuoteId), "لا يمكن ربط العقد إلا بعرض سعر معتمد");
+					ModelState.AddModelError(nameof(Contract.QuoteId), "لا يمكن ربط كراسة المواصفات إلا بعرض سعر معتمد");
 				else if (await _contract.Entity.GetAll().AnyAsync(c => c.QuoteId == contract.QuoteId && c.Id != contract.Id))
-					ModelState.AddModelError(nameof(Contract.QuoteId), "يوجد عقد آخر مبني على نفس عرض السعر");
+					ModelState.AddModelError(nameof(Contract.QuoteId), "توجد كراسة مواصفات أخرى مبنية على نفس عرض السعر");
 			}
 		}
 
@@ -418,7 +418,7 @@ namespace KitchenProject.Controllers
 		private static SelectList StatusList(string? selected) =>
 			new SelectList(ContractStatuses.Names.Select(s => new { Value = s.Key, Text = s.Value }), "Value", "Text", selected);
 
-		// قالب مبدئي لكتابة المواصفات في العقد
+		// قالب مبدئي لكتابة المواصفات في كراسة المواصفات
 		private static string SpecificationsTemplate(string? kitchenType) =>
 			$"""
 			نوع المطبخ: {kitchenType}
@@ -428,7 +428,7 @@ namespace KitchenProject.Controllers
 			المقابض والإكسسوارات (المفصلات، السحابات):
 			الإضاءة:
 			الأجهزة المشمولة:
-			ما لا يشمله العقد:
+			ما لا تشمله كراسة المواصفات:
 			الضمان:
 			""";
 	}

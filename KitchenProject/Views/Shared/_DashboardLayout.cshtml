@@ -388,9 +388,9 @@
                 {
                     ("Projects", "Index", "fa-diagram-project", "المشاريع والأوامر", "Projects"),
                     ("DesignPackages", "Index", "fa-box-open", "باقات التصميم", "DesignPackages"),
-                    ("SiteVisits", "Index", "fa-ruler-combined", "المعاينة والمقاسات", "SiteVisits"),
+                    ("SiteVisits", "Index", "fa-ruler-combined", "أخذ القياسات", "SiteVisits"),
                     ("Quotes", "Index", "fa-file-invoice-dollar", "التصاميم وعروض الأسعار", "Quotes"),
-                    ("Contracts", "Index", "fa-file-contract", "إدارة العقود", "Contracts")
+                    ("Contracts", "Index", "fa-file-contract", "إدارة كراسات المواصفات", "Contracts")
                 }),
                 ("المخازن والمشتريات", "fa-boxes-stacked", "الأصناف والبنود", new[]
                 {
@@ -505,7 +505,7 @@
                 <ul class="dropdown-menu dropdown-menu-end shadow-lg border-0 rounded-4 p-2 mt-2">
                     @if (AppRoles.CanAccess(User, "Customers", "Create")) { <li><a class="dropdown-item rounded-3 py-2" href="@Url.Action("Create", "Customers")"><i class="fa-solid fa-user-plus text-primary me-2"></i> عميل جديد</a></li> }
                     @if (AppRoles.CanAccess(User, "Projects", "Create")) { <li><a class="dropdown-item rounded-3 py-2" href="@Url.Action("Create", "Projects")"><i class="fa-solid fa-folder-plus text-success me-2"></i> مشروع جديد</a></li> }
-                    @if (AppRoles.CanAccess(User, "SiteVisits", "Create")) { <li><a class="dropdown-item rounded-3 py-2" href="@Url.Action("Create", "SiteVisits")"><i class="fa-solid fa-ruler-vertical text-warning me-2"></i> موعد معاينة</a></li> }
+                    @if (AppRoles.CanAccess(User, "SiteVisits", "Create")) { <li><a class="dropdown-item rounded-3 py-2" href="@Url.Action("Create", "SiteVisits")"><i class="fa-solid fa-ruler-vertical text-warning me-2"></i> موعد أخذ قياسات</a></li> }
                     <li><hr class="dropdown-divider"></li>
                     @if (AppRoles.CanAccess(User, "Payments", "Create")) { <li><a class="dropdown-item rounded-3 py-2" href="@Url.Action("Create", "Payments")"><i class="fa-solid fa-hand-holding-dollar text-success me-2"></i> إيصال قبض</a></li> }
                     @if (AppRoles.CanAccess(User, "SupplierPayments", "Create")) { <li><a class="dropdown-item rounded-3 py-2" href="@Url.Action("Create", "SupplierPayments")"><i class="fa-solid fa-file-invoice-dollar text-danger me-2"></i> إيصال صرف لمورد</a></li> }

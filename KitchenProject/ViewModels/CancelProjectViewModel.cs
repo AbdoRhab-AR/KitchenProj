@@ -3,7 +3,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace KitchenProject.ViewModels
 {
-	// نموذج إلغاء المشروع مع أتعاب اختيارية (مصروف للمصمم / مهندس المعاينة و/أو رسوم إلغاء على العميل)
+	// نموذج إلغاء المشروع مع أتعاب اختيارية (مصروف للمصمم و/أو رسوم إلغاء على العميل)
 	public class CancelProjectViewModel
 	{
 		[Required]

@@ -111,7 +111,7 @@ namespace KitchenProject.Controllers
 
 			if (projectId.HasValue)
 			{
-				// مهندس المشروع هو الافتراضي للمعاينة إن كان مؤهلاً
+				// مهندس المشروع هو الافتراضي لأخذ القياسات إن كان مؤهلاً
 				var defaultEngineerId = await _project.Entity.GetWhere(p => p.Id == projectId.Value)
 					.Select(p => p.DesignerUserId).FirstOrDefaultAsync();
 				if (await _lookup.IsEligibleUserAsync(defaultEngineerId, AppRoles.Engineer, AppRoles.Designer))
@@ -152,7 +152,7 @@ namespace KitchenProject.Controllers
 
 				await _visit.SaveAsync();
 
-				TempData["Success"] = "تم تحديد موعد المعاينة، وبانتظار اتصال المبيعات بالزبون لتأكيده";
+				TempData["Success"] = "تم تحديد موعد أخذ القياسات، وبانتظار اتصال المبيعات بالزبون لتأكيده";
 				return RedirectToAction("Details", "Projects", new { id = visit.ProjectId });
 			}
 
@@ -242,8 +242,8 @@ namespace KitchenProject.Controllers
 				await _visit.SaveAsync();
 
 				TempData["Success"] = dateChanged && existing.CustomerConfirmedAt != null
-					? "تم تحديث المعاينة. تغيّر الموعد، فعلى المبيعات الاتصال بالزبون وتأكيده من جديد"
-					: "تم تحديث بيانات المعاينة بنجاح";
+					? "تم تحديث أخذ القياسات. تغيّر الموعد، فعلى المبيعات الاتصال بالزبون وتأكيده من جديد"
+					: "تم تحديث بيانات أخذ القياسات بنجاح";
 				return RedirectToAction("Details", "Projects", new { id = visit.ProjectId });
 			}
 
@@ -266,7 +266,7 @@ namespace KitchenProject.Controllers
 
 			if (visit.Status == SiteVisitStatus.Cancelled)
 			{
-				TempData["Error"] = "لا يمكن تأكيد معاينة ملغاة";
+				TempData["Error"] = "لا يمكن تأكيد أخذ قياسات ملغاة";
 			}
 			else
 			{
@@ -278,7 +278,7 @@ namespace KitchenProject.Controllers
 				visit.ConfirmationNote = note;
 				visit.Modified = DateTime.UtcNow;
 				await _visit.SaveAsync();
-				TempData["Success"] = $"تم تأكيد موعد المعاينة ({visit.VisitDate:yyyy/MM/dd hh:mm tt}) مع الزبون";
+				TempData["Success"] = $"تم تأكيد موعد أخذ القياسات ({visit.VisitDate:yyyy/MM/dd hh:mm tt}) مع الزبون";
 			}
 
 			if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
@@ -296,14 +296,14 @@ namespace KitchenProject.Controllers
 			var visit = await _visit.Entity.GetByIdAsync(id);
 			if (visit == null)
 			{
-				TempData["Error"] = "تعذر العثور على المعاينة المراد حذفها";
+				TempData["Error"] = "تعذر العثور على أخذ القياسات المراد حذفها";
 				return RedirectToAction(nameof(Index));
 			}
 
 			_visit.Entity.Delete(visit);
 			await _visit.SaveAsync();
 			FileUploads.DeleteAllPics(_env, "visit", visit.Id);
-			TempData["Success"] = "تم حذف المعاينة بنجاح";
+			TempData["Success"] = "تم حذف موعد القياسات بنجاح";
 
 			return RedirectToAction("Details", "Projects", new { id = visit.ProjectId });
 		}
@@ -321,7 +321,7 @@ namespace KitchenProject.Controllers
 				&& visit.EngineerId != existingEngineerId
 				&& !await _lookup.IsEligibleUserAsync(visit.EngineerId, AppRoles.Engineer, AppRoles.Designer))
 			{
-				ModelState.AddModelError(nameof(SiteVisit.EngineerId), "المستخدم المختار غير فعال أو لا يملك صلاحية المصمم / مهندس المعاينة");
+				ModelState.AddModelError(nameof(SiteVisit.EngineerId), "المستخدم المختار غير فعال أو لا يملك صلاحية المصمم");
 			}
 		}
 

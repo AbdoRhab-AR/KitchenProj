@@ -3,15 +3,15 @@
 @inject IUnitOfWork<SiteInfo> SiteInfoUow
 @{
     Layout = "_PrintLayout";
-    ViewData["Title"] = "عقد " + Model.ContractNo;
-    ViewData["DocTitle"] = "عقد تصنيع وتركيب مطبخ";
+    ViewData["Title"] = "كراسة مواصفات " + Model.ContractNo;
+    ViewData["DocTitle"] = "كراسة مواصفات تصنيع وتركيب مطبخ";
     ViewData["DocNo"] = Model.ContractNo;
     var companyName = SiteInfoUow.Entity.GetAll().Select(s => s.Name).FirstOrDefault();
     var customer = Model.Projects?.Customer;
 }
 
 <p class="mb-2">
-    حُرر هذا العقد بتاريخ <strong>@((Model.StartDate ?? Model.Created.ToLocalTime()).ToString("yyyy/MM/dd"))</strong> بين كل من:
+    حُررت كراسة المواصفات هذه بتاريخ <strong>@((Model.StartDate ?? Model.Created.ToLocalTime()).ToString("yyyy/MM/dd"))</strong> بين كل من:
 </p>
 
 <div class="row g-2 mb-2">
@@ -32,7 +32,7 @@
 </div>
 
 <div class="no-break">
-    <div class="section-title">أولاً: موضوع العقد</div>
+    <div class="section-title">أولاً: موضوع كراسة المواصفات</div>
     <p class="mb-1">
         يلتزم الطرف الأول بتصنيع وتوريد وتركيب مطبخ
         @if (!string.IsNullOrEmpty(Model.Projects?.KitchenType))
@@ -92,7 +92,7 @@
     <table class="table table-bordered print-table mb-2 text-center">
         <tbody>
             <tr>
-                <td class="bg-light fw-bold" style="width:18%;">قيمة العقد الإجمالية</td>
+                <td class="bg-light fw-bold" style="width:18%;">قيمة كراسة المواصفات الإجمالية</td>
                 <td class="fw-bold" style="color:var(--brand); width:18%;">@Model.TotalAmount.ToString("N2") د.ل</td>
                 <td class="bg-light fw-bold" style="width:14%;">تاريخ البدء</td>
                 <td style="width:16%;">@(Model.StartDate?.ToString("yyyy/MM/dd") ?? "-")</td>

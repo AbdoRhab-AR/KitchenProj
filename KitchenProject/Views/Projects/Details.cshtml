@@ -32,7 +32,7 @@
     var margin = saleValue - materialsCost - expensesTotal;
     var printReceiptId = TempData["PrintReceiptId"] as string;
 
-    // رسوم الزيارة والتصميم: محصّلة؟ وهل خُصمت من عقد؟
+    // رسوم الزيارة والتصميم: محصّلة؟ وهل خُصمت من كراسة مواصفات؟
     var visitFeePayments = Model.CustomerPayments
         .Where(p => p.IsVisitFee && !(p.Payment == PaymentMethod.Chek && p.ChequeStatus == ChequeStatus.Bounced))
         .ToList();
@@ -205,7 +205,7 @@
                     <span class="text-muted d-block small fw-bold mb-2">فريق العمل</span>
                     <div class="d-flex flex-column gap-2 small">
                         <span><i class="fa-solid fa-handshake me-2 text-warning"></i> المبيعات: <strong>@(Model.SalesUser?.UserName ?? "غير محدد")</strong></span>
-                        <span><i class="fa-solid fa-pen-ruler me-2 text-primary"></i> المصمم / مهندس المعاينة: <strong>@(Model.DesignerUser?.UserName ?? "غير محدد")</strong></span>
+                        <span><i class="fa-solid fa-pen-ruler me-2 text-primary"></i> المصمم: <strong>@(Model.DesignerUser?.UserName ?? "غير محدد")</strong></span>
                     </div>
                 </div>
 
@@ -219,7 +219,7 @@
                             {
                                 if (visitFeeCredited)
                                 {
-                                    <span class="badge bg-success-subtle text-success border border-success-subtle ms-1">خُصمت من العقد</span>
+                                    <span class="badge bg-success-subtle text-success border border-success-subtle ms-1">خُصمت من كراسة المواصفات</span>
                                 }
                                 else if (visitFeePaid > 0 && Model.Status == ProjectStatus.Cancelled)
                                 {
@@ -227,7 +227,7 @@
                                 }
                                 else if (visitFeePaid > 0 && visitFeeDue <= 0)
                                 {
-                                    <span class="badge bg-success-subtle text-success border border-success-subtle ms-1">مدفوعة — تُخصم من العقد</span>
+                                    <span class="badge bg-success-subtle text-success border border-success-subtle ms-1">مدفوعة — تُخصم من كراسة المواصفات</span>
                                 }
                                 else
                                 {
@@ -284,8 +284,8 @@
                         <span class="fw-bold fs-5 text-dark">@saleValue.ToString("N2")</span>
                         <small class="d-block text-muted" style="font-size:0.72rem;">
                             @(Model.Status == ProjectStatus.Cancelled
-                                ? (contractsTotal > 0 ? "من العقود" : Model.CancellationFee > 0 ? "رسوم إلغاء على العميل" : "ملغى بدون رسوم")
-                                : (contractsTotal > 0 ? "من العقود" : Model.FinalAmount > 0 ? "القيمة النهائية" : "القيمة التقديرية"))
+                                ? (contractsTotal > 0 ? "من كراسات المواصفات" : Model.CancellationFee > 0 ? "رسوم إلغاء على العميل" : "ملغى بدون رسوم")
+                                : (contractsTotal > 0 ? "من كراسات المواصفات" : Model.FinalAmount > 0 ? "القيمة النهائية" : "القيمة التقديرية"))
                         </small>
                     </div>
                 </div>
@@ -471,11 +471,11 @@
         <div class="custom-card mb-4">
             <div class="card-header-custom">
                 <h5 class="fw-bold mb-0 text-dark">
-                    <i class="fa-solid fa-ruler-combined text-info me-2"></i> المعاينات والمقاسات
+                    <i class="fa-solid fa-ruler-combined text-info me-2"></i> أخذ القياسات
                     <span class="badge bg-light text-dark border ms-1">@Model.SiteVisits.Count</span>
                 </h5>
                 <a asp-controller="SiteVisits" asp-action="Create" asp-route-projectId="@Model.Id" class="btn btn-sm btn-outline-primary fw-bold">
-                    <i class="fa-solid fa-plus me-1"></i> جدولة معاينة
+                    <i class="fa-solid fa-plus me-1"></i> موعد أخذ قياسات
                 </a>
             </div>
             @if (Model.SiteVisits.Any())
@@ -522,7 +522,7 @@
             }
             else
             {
-                <p class="text-muted small text-center py-3 mb-0">لا توجد معاينات بعد</p>
+                <p class="text-muted small text-center py-3 mb-0">لا توجد مواعيد قياس بعد</p>
             }
         </div>
 
@@ -568,11 +568,11 @@
         <div class="custom-card">
             <div class="card-header-custom">
                 <h5 class="fw-bold mb-0 text-dark">
-                    <i class="fa-solid fa-file-contract text-success me-2"></i> العقود
+                    <i class="fa-solid fa-file-contract text-success me-2"></i> كراسات المواصفات
                     <span class="badge bg-light text-dark border ms-1">@Model.Contracts.Count</span>
                 </h5>
                 <a asp-controller="Contracts" asp-action="Create" asp-route-projectId="@Model.Id" class="btn btn-sm btn-outline-primary fw-bold">
-                    <i class="fa-solid fa-plus me-1"></i> عقد
+                    <i class="fa-solid fa-plus me-1"></i> كراسة مواصفات
                 </a>
             </div>
             @if (Model.Contracts.Any())
@@ -598,7 +598,7 @@
             }
             else
             {
-                <p class="text-muted small text-center py-3 mb-0">لا توجد عقود بعد</p>
+                <p class="text-muted small text-center py-3 mb-0">لا توجد كراسات مواصفات بعد</p>
             }
         </div>
 
@@ -781,7 +781,7 @@
             </div>
             <div class="modal-body py-3">
                 هل أنت متأكد من رغبتك في حذف المشروع <strong>"(@Model.ProjectNo) @Model.ProjectName"</strong>؟
-                <p class="text-muted small mb-0 mt-2">ملاحظة: سيتم حذف المعاينات المرتبطة به، ولا يمكن حذف مشروع عليه عقود أو دفعات.</p>
+                <p class="text-muted small mb-0 mt-2">ملاحظة: سيتم حذف مواعيد القياس المرتبطة به، ولا يمكن حذف مشروع عليه كراسات مواصفات أو دفعات.</p>
             </div>
             <div class="modal-footer border-0 pt-0">
                 <button type="button" class="btn btn-light fw-bold" data-bs-dismiss="modal">إلغاء</button>
@@ -822,7 +822,7 @@
                             <div class="row g-3">
                                 <div class="col-12 col-md-6">
                                     <label class="form-label small fw-bold">
-                                        أتعاب المصمم / مهندس المعاينة
+                                        أتعاب المصمم
                                         @if (!string.IsNullOrWhiteSpace(Model.DesignerUser?.UserName))
                                         {
                                             <span class="text-muted fw-normal">(@(Model.DesignerUser!.UserName))</span>
@@ -853,7 +853,7 @@
                                 </div>
                                 <div class="col-12 col-md-7">
                                     <label class="form-label small fw-bold">سبب الإلغاء / ملاحظات</label>
-                                    <input type="text" name="CancellationReason" maxlength="500" class="form-control" placeholder="مثال: رفض العميل عرض السعر بعد المعاينة والتصميم" />
+                                    <input type="text" name="CancellationReason" maxlength="500" class="form-control" placeholder="مثال: رفض العميل عرض السعر بعد أخذ القياسات والتصميم" />
                                 </div>
                             </div>
                         </div>

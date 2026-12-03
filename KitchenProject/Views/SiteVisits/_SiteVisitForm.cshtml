@@ -13,14 +13,14 @@
         <span asp-validation-for="ProjectId" class="text-danger small"></span>
     </div>
     <div class="col-12 col-md-6">
-        <label asp-for="EngineerId" class="form-label fw-bold">المصمم / مهندس المعاينة</label>
+        <label asp-for="EngineerId" class="form-label fw-bold">المصمم</label>
         <select asp-for="EngineerId" asp-items="ViewBag.Engineers" class="form-select">
             <option value="">-- غير محدد --</option>
         </select>
         <span asp-validation-for="EngineerId" class="text-danger small"></span>
     </div>
     <div class="col-12 col-md-6">
-        <label asp-for="VisitDate" class="form-label fw-bold">موعد المعاينة <span class="text-danger">*</span></label>
+        <label asp-for="VisitDate" class="form-label fw-bold">موعد أخذ القياسات <span class="text-danger">*</span></label>
         <input asp-for="VisitDate" type="datetime-local" asp-format="{0:yyyy-MM-ddTHH:mm}" class="form-control" />
         <span asp-validation-for="VisitDate" class="text-danger small d-block"></span>
         @if (Model.CustomerConfirmedAt != null)
@@ -29,13 +29,13 @@
         }
         else
         {
-            <small class="text-muted">المصمم يحدد الموعد، ثم تتصل المبيعات بالزبون وتؤكده من شاشة المعاينات.</small>
+            <small class="text-muted">المصمم يحدد الموعد، ثم تتصل المبيعات بالزبون وتؤكده من شاشة مواعيد القياس.</small>
         }
     </div>
     <div class="col-12 col-md-6">
-        <label asp-for="Status" class="form-label fw-bold">حالة المعاينة</label>
+        <label asp-for="Status" class="form-label fw-bold">حالة أخذ القياسات</label>
         <select asp-for="Status" asp-items="ViewBag.StatusList" class="form-select"></select>
-        <small class="text-muted">اعتماد المعاينة ينقل المشروع تلقائياً لمرحلة التصميم</small>
+        <small class="text-muted">اعتماد أخذ القياسات ينقل المشروع تلقائياً لمرحلة التصميم</small>
     </div>
 </div>
 
@@ -71,7 +71,7 @@
         <textarea asp-for="MeasurementsText" class="form-control" rows="4" placeholder="مثال: الجدار A = 320 سم، الجدار B = 240 سم، مكان الشباك على بعد 90 سم، مخرج الغاز..."></textarea>
     </div>
     <div class="col-12">
-        <label asp-for="Notes" class="form-label fw-bold">ملاحظات المهندس</label>
+        <label asp-for="Notes" class="form-label fw-bold">ملاحظات المصمم</label>
         <textarea asp-for="Notes" class="form-control" rows="3" placeholder="حالة الجدران، أماكن الكهرباء والسباكة، عوائق التركيب..."></textarea>
     </div>
 </div>
@@ -80,7 +80,7 @@
 <h6 class="fw-bold text-muted mb-3"><i class="fa-solid fa-images me-2"></i> صور الموقع ومخطط المقاسات (Sketch)</h6>
 <div class="row g-4">
     <div class="col-12">
-        <label class="form-label fw-bold">رفع صور أو مخططات المعاينة (يمكن اختيار أكثر من صورة)</label>
+        <label class="form-label fw-bold">رفع صور أو مخططات أخذ القياسات (يمكن اختيار أكثر من صورة)</label>
         <input type="file" name="attachments" multiple accept=".jpg,.jpeg,.png,.webp,.pdf" class="form-control" />
         <small class="text-muted">تُحفظ الصور داخل مجلد المشروع <code>wwwroot/pic</code> (الأنواع المسموحة: JPG, PNG, WEBP, PDF — حتى 10 ميجابايت للملف).</small>
     </div>
@@ -104,7 +104,7 @@
                                 }
                                 else
                                 {
-                                    <img src="@pic" alt="صورة معاينة" class="img-fluid rounded-2" style="max-height:140px; object-fit:cover; width:100%;" />
+                                    <img src="@pic" alt="صورة أخذ قياسات" class="img-fluid rounded-2" style="max-height:140px; object-fit:cover; width:100%;" />
                                 }
                             </a>
                             <div class="form-check small mt-1">

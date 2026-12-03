@@ -155,7 +155,7 @@ namespace KitchenProject.Controllers
                 .Select(c => new { Date = (c.StartDate ?? c.Created).Date, c.ContractNo, c.Projects.ProjectNo, c.TotalAmount })
                 .ToListAsync();
             foreach (var c in contracts)
-                raw.Add((c.Date, "عقد", c.ContractNo, $"عقد مشروع {c.ProjectNo}", c.TotalAmount, 0));
+                raw.Add((c.Date, "كراسة مواصفات", c.ContractNo, $"كراسة مواصفات مشروع {c.ProjectNo}", c.TotalAmount, 0));
 
             var cancelled = await _db.Projects.AsNoTracking()
                 .Where(p => p.CustomerId == id && p.Status == Models.Enums.ProjectStatus.Cancelled && p.CancellationFee > 0

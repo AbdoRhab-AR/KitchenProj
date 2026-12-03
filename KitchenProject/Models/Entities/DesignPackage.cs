@@ -4,8 +4,8 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace KitchenProject.Models.Entities
 {
-	// باقات التصميم التي تُعرض على الزبون قبل الخروج للمعاينة
-	// سعر الباقة = رسوم الزيارة والتصميم: تُخصم من العقد إذا كمّل الزبون، ولا تُرجع إذا لم يكمّل
+	// باقات التصميم التي تُعرض على الزبون قبل الخروج لأخذ القياسات
+	// سعر الباقة = رسوم الزيارة والتصميم: تُخصم من كراسة المواصفات إذا كمّل الزبون، ولا تُرجع إذا لم يكمّل
 	public class DesignPackage : BaseEntity
 	{
 		[Required(ErrorMessage = "اسم الباقة مطلوب")]

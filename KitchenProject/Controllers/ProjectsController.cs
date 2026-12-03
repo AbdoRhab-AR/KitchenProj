@@ -207,7 +207,7 @@ namespace KitchenProject.Controllers
 				return NotFound();
 			}
 
-			// المعاينة المعتمدة أولاً، ثم الأحدث غير الملغاة
+			// أخذ القياسات المعتمدة أولاً، ثم الأحدث غير الملغاة
 			ViewBag.Visit = project.SiteVisits
 				.Where(v => v.Status != SiteVisitStatus.Cancelled)
 				.OrderByDescending(v => v.Status == SiteVisitStatus.Approved)
@@ -287,7 +287,7 @@ namespace KitchenProject.Controllers
 
 			// اختيار فريق العمل تلقائياً (يمكن تغييره قبل الحفظ):
 			// موظف المبيعات = المستخدم الحالي إن كان من المبيعات، وإلا الأقل انشغالاً
-			// المصمم (وهو نفسه مهندس المعاينة) = الأقل انشغالاً
+			// المصمم = الأقل انشغالاً
 			var me = User.FindFirstValue(ClaimTypes.NameIdentifier);
 			model.SalesUserId = User.IsInRole(AppRoles.Sales) && await _lookup.IsEligibleUserAsync(me, AppRoles.Sales)
 				? me
@@ -315,7 +315,7 @@ namespace KitchenProject.Controllers
 			await ApplyDesignPackageAsync(project);
 			await FillDefaultNameAsync(project);
 
-			// المرحلة والقيم والتواريخ يحسبها النظام من المعاينة والعرض والعقد وصرف المواد
+			// المرحلة والقيم والتواريخ يحسبها النظام من أخذ القياسات والعرض وكراسة المواصفات وصرف المواد
 			project.Status = ProjectStatus.New;
 			project.EstimatedAmount = 0;
 			project.FinalAmount = 0;
@@ -470,7 +470,7 @@ namespace KitchenProject.Controllers
 				return RedirectToAction(nameof(Index));
 			}
 
-			// العقود والدفعات والمخزون مربوطة بـ Restrict، فلا نحذف مشروعاً عليه حركات مالية أو مخزنية
+			// كراسات المواصفات والدفعات والمخزون مربوطة بـ Restrict، فلا نحذف مشروعاً عليه حركات مالية أو مخزنية
 			var hasLinkedRecords = await _project.Entity.GetAll()
 				.Where(p => p.Id == id)
 				.AnyAsync(p => p.Contracts.Any() || p.CustomerPayments.Any()
@@ -480,7 +480,7 @@ namespace KitchenProject.Controllers
 
 			if (hasLinkedRecords)
 			{
-				TempData["Error"] = $"لا يمكن حذف المشروع \"{project.ProjectName}\" لوجود عقود أو دفعات أو عروض أسعار أو حركات مخزنية مرتبطة به. يمكنك تغيير حالته إلى (ملغى) بدلاً من الحذف.";
+				TempData["Error"] = $"لا يمكن حذف المشروع \"{project.ProjectName}\" لوجود كراسات مواصفات أو دفعات أو عروض أسعار أو حركات مخزنية مرتبطة به. يمكنك تغيير حالته إلى (ملغى) بدلاً من الحذف.";
 				return RedirectToAction(nameof(Details), new { id });
 			}
 
@@ -576,10 +576,10 @@ namespace KitchenProject.Controllers
 			project.Modified = DateTime.UtcNow;
 
 			var feeParts = new List<string>();
-			// المصمم هو نفسه مهندس المعاينة، فالأتعاب خانة واحدة
+			// المصمم واحد، فالأتعاب خانة واحدة
 			var teamFees = new (decimal Amount, string ExpenseType, string RoleLabel, string? UserName)[]
 			{
-				(model.DesignerFee ?? 0m, "أتعاب تصميم ومعاينة", "أتعاب المصمم / مهندس المعاينة", teamNames?.DesignerName)
+				(model.DesignerFee ?? 0m, "أتعاب تصميم وأخذ القياسات", "أتعاب المصمم", teamNames?.DesignerName)
 			};
 
 			foreach (var fee in teamFees)
@@ -634,7 +634,7 @@ namespace KitchenProject.Controllers
 			{
 				foreach (var u in FileUploads.GetPics(_env, "visit", v.Id))
 				{
-					list.Add((u, $"معاينة {v.VisitDate:yyyy/MM/dd}"));
+					list.Add((u, $"أخذ قياسات {v.VisitDate:yyyy/MM/dd}"));
 				}
 			}
 			foreach (var q in project.Quotes.OrderByDescending(x => x.Created))
@@ -692,7 +692,7 @@ namespace KitchenProject.Controllers
 		{
 			project.SalesUserId = string.IsNullOrWhiteSpace(project.SalesUserId) ? null : project.SalesUserId;
 			project.DesignerUserId = string.IsNullOrWhiteSpace(project.DesignerUserId) ? null : project.DesignerUserId;
-			// مهندس المعاينة هو نفسه المصمم
+			// المصمم هو اللي ياخذ القياسات ويصمم
 
 			if (project.SalesUserId != null && project.SalesUserId != existingSalesUserId
 				&& !await _lookup.IsEligibleUserAsync(project.SalesUserId, AppRoles.Sales))
@@ -703,7 +703,7 @@ namespace KitchenProject.Controllers
 			if (project.DesignerUserId != null && project.DesignerUserId != existingDesignerUserId
 				&& !await _lookup.IsEligibleUserAsync(project.DesignerUserId, AppRoles.Designer, AppRoles.Engineer))
 			{
-				ModelState.AddModelError(nameof(Project.DesignerUserId), "المستخدم المختار في خانة المصمم / مهندس المعاينة غير فعال أو لا يملك هذه الصلاحية");
+				ModelState.AddModelError(nameof(Project.DesignerUserId), "المستخدم المختار في خانة المصمم غير فعال أو لا يملك هذه الصلاحية");
 			}
 		}
 

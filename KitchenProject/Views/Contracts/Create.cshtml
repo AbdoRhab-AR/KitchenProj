@@ -1,6 +1,6 @@
 @model KitchenProject.Models.Entities.Contract
 @{
-    ViewData["Title"] = "عقد جديد";
+    ViewData["Title"] = "كراسة مواصفات جديدة";
     Layout = "_DashboardLayout";
 }
 
@@ -9,12 +9,12 @@
     <div>
         <nav aria-label="breadcrumb">
             <ol class="breadcrumb mb-1 small text-muted">
-                <li class="breadcrumb-item"><a asp-action="Index" class="text-decoration-none">إدارة العقود</a></li>
-                <li class="breadcrumb-item active" aria-current="page">عقد جديد</li>
+                <li class="breadcrumb-item"><a asp-action="Index" class="text-decoration-none">إدارة كراسات المواصفات</a></li>
+                <li class="breadcrumb-item active" aria-current="page">كراسة مواصفات جديدة</li>
             </ol>
         </nav>
         <h2 class="page-header-title mb-0">
-            <i class="fa-solid fa-file-signature text-primary me-2"></i> إنشاء عقد جديد
+            <i class="fa-solid fa-file-signature text-primary me-2"></i> إنشاء كراسة مواصفات جديدة
         </h2>
     </div>
     <div>
@@ -35,7 +35,7 @@
         <div class="d-flex align-items-center justify-content-end gap-3">
             <a asp-action="Index" class="btn btn-light border fw-bold px-4 rounded-3">إلغاء</a>
             <button type="submit" class="btn btn-primary-custom px-5 py-2 fw-bold">
-                <i class="fa-solid fa-floppy-disk me-1"></i> حفظ العقد
+                <i class="fa-solid fa-floppy-disk me-1"></i> حفظ كراسة المواصفات
             </button>
         </div>
     </form>

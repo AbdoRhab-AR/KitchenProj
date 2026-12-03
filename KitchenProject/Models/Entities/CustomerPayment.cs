@@ -5,7 +5,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace KitchenProject.Models.Entities
 {
-	// دفعة مستلمة من العميل (إيصال قبض) على مشروع، ويُفضل ربطها بالعقد
+	// دفعة مستلمة من العميل (إيصال قبض) على مشروع، ويُفضل ربطها بكراسة المواصفات
 	public class CustomerPayment :BaseEntity
 	{
 		[ValidateNever]
@@ -36,7 +36,7 @@ namespace KitchenProject.Models.Entities
 
 		// إرجاع مبلغ للعميل (سند صرف لعميل)
 		public bool IsRefund { get; set; }
-		// رسوم الزيارة والتصميم: تُربط بأول عقد للمشروع (تُخصم منه)، وإذا أُلغي المشروع لا تُرجع
+		// رسوم الزيارة والتصميم: تُربط بأول كراسة مواصفات للمشروع (تُخصم منه)، وإذا أُلغي المشروع لا تُرجع
 		public bool IsVisitFee { get; set; }
 
 		// حساب الخزنة أو البنك المختار في شجرة الحسابات (اختياري)

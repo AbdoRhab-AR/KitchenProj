@@ -28,7 +28,7 @@
             <div class="fw-bold">@Model.Project?.ProjectNo</div>
             @if (Model.Contract != null)
             {
-                <span class="label mt-1">العقد</span>
+                <span class="label mt-1">كراسة المواصفات</span>
                 <div class="fw-bold">@Model.Contract.ContractNo</div>
             }
         </div>
@@ -59,7 +59,7 @@
 {
     <div class="no-break">
         <table class="totals ms-auto mt-2">
-            <tr><td class="text-muted fw-bold">قيمة العقد</td><td class="text-start fw-bold">@Model.Contract.TotalAmount.ToString("N2")</td></tr>
+            <tr><td class="text-muted fw-bold">قيمة كراسة المواصفات</td><td class="text-start fw-bold">@Model.Contract.TotalAmount.ToString("N2")</td></tr>
             <tr><td class="text-muted fw-bold">إجمالي المدفوع</td><td class="text-start fw-bold">@Model.Contract.PaidAmount.ToString("N2")</td></tr>
             <tr class="grand"><td>المتبقي (د.ل)</td><td class="text-start">@Model.Contract.RemainingAmount.ToString("N2")</td></tr>
         </table>

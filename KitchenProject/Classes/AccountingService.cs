@@ -20,9 +20,9 @@ namespace KitchenProject.Classes
 		public decimal Balance => Account.IsDebitNature ? Debit - Credit : Credit - Debit;
 	}
 
-	// الدورة المالية: تولّد القيود اليومية تلقائياً من المستندات الموجودة (عقود، تحصيلات، مشتريات، مدفوعات موردين، مصروفات، حركات مخزن)
+	// الدورة المالية: تولّد القيود اليومية تلقائياً من المستندات الموجودة (كراسات مواصفات، تحصيلات، مشتريات، مدفوعات موردين، مصروفات، حركات مخزن)
 	//
-	//  العقد الساري/المنتهي ........ من ح/ العملاء            إلى ح/ إيرادات المبيعات
+	//  كراسة المواصفات السارية/المنتهي ........ من ح/ العملاء            إلى ح/ إيرادات المبيعات
 	//  رسوم إلغاء مشروع ............ من ح/ العملاء            إلى ح/ رسوم الإلغاء
 	//  تحصيل من عميل ............... من ح/ الصندوق أو البنك    إلى ح/ العملاء
 	//  فاتورة شراء مستلمة .......... من ح/ المخزون            إلى ح/ الموردون
@@ -51,7 +51,7 @@ namespace KitchenProject.Classes
 
 		public static string SourceName(string? type) => type switch
 		{
-			"Contract" => "عقد",
+			"Contract" => "كراسة مواصفات",
 			"Cancellation" => "رسوم إلغاء",
 			"Receipt" => "تحصيل عميل",
 			"Refund" => "إرجاع لعميل",
@@ -112,18 +112,18 @@ namespace KitchenProject.Classes
 			var closed = await ClosedThroughAsync();
 			var desired = new List<Desired>();
 
-			// عقود سارية أو منتهية = إيراد مستحق على العميل
+			// كراسات مواصفات سارية أو منتهية = إيراد مستحق على العميل
 			var contracts = await _db.Contracts.AsNoTracking()
 				.Where(c => (c.Status == ContractStatuses.Active || c.Status == ContractStatuses.Completed) && c.TotalAmount > 0)
 				.Select(c => new { c.Id, c.ContractNo, c.ProjectId, c.TotalAmount, c.StartDate, c.Created })
 				.ToListAsync();
 			foreach (var c in contracts)
 			{
-				desired.Add(new("Contract", c.Id, (c.StartDate ?? c.Created).Date, $"إيراد عقد {c.ContractNo}", c.ProjectId,
+				desired.Add(new("Contract", c.Id, (c.StartDate ?? c.Created).Date, $"إيراد كراسة مواصفات {c.ContractNo}", c.ProjectId,
 					Pair(Acc("AR"), Acc("Sales"), c.TotalAmount)));
 			}
 
-			// مشروع ملغى برسوم إلغاء ولا يوجد له عقد فعال
+			// مشروع ملغى برسوم إلغاء ولا يوجد له كراسة مواصفات فعال
 			var cancelled = await _db.Projects.AsNoTracking()
 				.Where(p => p.Status == ProjectStatus.Cancelled && p.CancellationFee > 0
 					&& !p.Contracts.Any(c => (c.Status == ContractStatuses.Active || c.Status == ContractStatuses.Completed) && c.TotalAmount > 0))

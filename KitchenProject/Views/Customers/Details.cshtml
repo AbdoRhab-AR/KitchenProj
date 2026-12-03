@@ -52,7 +52,7 @@
                 <h6 class="fw-bold mb-0"><i class="fa-solid fa-coins text-warning me-2"></i> ملخص حساب العميل</h6>
                 <a asp-action="Statement" asp-route-id="@Model.Id" class="btn btn-sm btn-light border fw-bold">كشف تفصيلي</a>
             </div>
-            <div class="d-flex justify-content-between mb-2"><span class="text-muted fw-bold">إجمالي العقود والالتزامات</span><span class="fw-bold">@totalBilled.ToString("N2")</span></div>
+            <div class="d-flex justify-content-between mb-2"><span class="text-muted fw-bold">إجمالي كراسات المواصفات والالتزامات</span><span class="fw-bold">@totalBilled.ToString("N2")</span></div>
             <div class="d-flex justify-content-between mb-2"><span class="text-muted fw-bold">إجمالي المسدد</span><span class="fw-bold text-success">@totalPaid.ToString("N2")</span></div>
             <hr class="my-2" />
             <div class="d-flex justify-content-between align-items-center"><span class="text-muted fw-bold">المتبقي على العميل</span><span class="fw-extrabold fs-5 @(dueBalance > 0 ? "text-danger" : "text-success")">@dueBalance.ToString("N2")</span></div>
@@ -150,7 +150,7 @@
                         </div>
                         <div>
                             <span class="fw-bold d-block text-dark">جدولة زيارة ميدانية</span>
-                            <small class="text-muted">تحديد موعد مهندس المعاينة</small>
+                            <small class="text-muted">تحديد موعد المصمم</small>
                         </div>
                     </a>
                 </div>
@@ -192,7 +192,7 @@
                     <div class="text-center py-4 text-muted">
                         <i class="fa-solid fa-folder-open display-4 mb-3 text-secondary opacity-50"></i>
                         <h6 class="fw-bold mb-1">لا توجد مشاريع مضافة لهذا العميل حتى الآن</h6>
-                        <p class="text-muted small mb-3">يمكنك إنشاء مشروع جديد وتعيين مهندس المعاينة والتصميم فوراً</p>
+                        <p class="text-muted small mb-3">يمكنك إنشاء مشروع جديد وتعيين المصمم والتصميم فوراً</p>
                     </div>
                 }
             </div>
@@ -217,7 +217,7 @@
                             <tr>
                                 <th class="ps-4">الإيصال</th>
                                 <th>التاريخ</th>
-                                <th>المشروع / العقد</th>
+                                <th>المشروع / كراسة المواصفات</th>
                                 <th>الطريقة</th>
                                 <th>المبلغ</th>
                                 <th class="pe-4 text-end">طباعة</th>

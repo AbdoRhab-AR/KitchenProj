@@ -223,12 +223,12 @@
                 {
                     if (ViewBag.HasContract == true)
                     {
-                        <div class="alert alert-success small mb-0"><i class="fa-solid fa-file-contract me-1"></i> تم إنشاء عقد من هذا العرض</div>
+                        <div class="alert alert-success small mb-0"><i class="fa-solid fa-file-contract me-1"></i> تم إنشاء كراسة مواصفات من هذا العرض</div>
                     }
                     else
                     {
                         <a asp-controller="Contracts" asp-action="Create" asp-route-quoteId="@Model.Id" class="btn btn-primary-custom w-100">
-                            <i class="fa-solid fa-file-signature me-1"></i> إنشاء عقد من هذا العرض
+                            <i class="fa-solid fa-file-signature me-1"></i> إنشاء كراسة مواصفات من هذا العرض
                         </a>
                     }
                 }

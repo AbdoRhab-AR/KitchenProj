@@ -44,7 +44,7 @@ namespace KitchenProject.Models.Entities
 		public bool IsDebitNature => Type == AccountType.Asset || Type == AccountType.Expense;
 	}
 
-	// قيد يومي: إما يدوي أو تلقائي مولّد من مستند (عقد، قبض، مشتريات...) ويُعاد توليده إذا تغير المستند
+	// قيد يومي: إما يدوي أو تلقائي مولّد من مستند (كراسة مواصفات، قبض، مشتريات...) ويُعاد توليده إذا تغير المستند
 	public class JournalEntry : BaseEntity
 	{
 		[MaxLength(30)]

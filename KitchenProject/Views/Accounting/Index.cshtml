@@ -12,7 +12,7 @@
     <div>
         <h2 class="page-header-title mb-1"><i class="fa-solid fa-book text-primary me-2"></i> القيود اليومية</h2>
         <p class="text-muted mb-0">
-            قيود تلقائية من العقود وإيصالات القبض والمشتريات والمصروفات والمخزن، وقيود يدوية للأرصدة الافتتاحية والتسويات
+            قيود تلقائية من كراسات المواصفات وإيصالات القبض والمشتريات والمصروفات والمخزن، وقيود يدوية للأرصدة الافتتاحية والتسويات
             @if (closed.HasValue) { <span class="badge bg-warning-subtle text-warning-emphasis ms-1"><i class="fa-solid fa-lock me-1"></i>مقفل حتى @closed.Value.ToString("yyyy/MM/dd")</span> }
         </p>
     </div>
@@ -39,7 +39,7 @@
                 <option value="">الكل</option>
                 <option value="manual" selected="@(source == "manual")">يدوي</option>
                 <option value="auto" selected="@(source == "auto")">تلقائي</option>
-                <option value="Contract" selected="@(source == "Contract")">عقود</option>
+                <option value="Contract" selected="@(source == "Contract")">كراسات مواصفات</option>
                 <option value="Receipt" selected="@(source == "Receipt")">إيصالات القبض</option>
                 <option value="Purchase" selected="@(source == "Purchase")">مشتريات</option>
                 <option value="SupplierPayment" selected="@(source == "SupplierPayment")">دفعات موردين</option>

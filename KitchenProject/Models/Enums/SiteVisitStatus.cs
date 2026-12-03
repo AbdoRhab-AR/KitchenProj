@@ -7,7 +7,7 @@ namespace KitchenProject.Models.Enums
 		[Display(Name = "مجدولة")]
 		Scheduled=1,
 
-		[Display(Name = "تمت المعاينة")]
+		[Display(Name = "تم أخذ القياسات")]
 		Completed=2,
 
 		[Display(Name = "معتمدة")]

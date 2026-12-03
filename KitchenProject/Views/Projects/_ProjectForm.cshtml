@@ -97,11 +97,11 @@
         <span asp-validation-for="SalesUserId" class="text-danger small"></span>
     </div>
     <div class="col-12 col-md-6">
-        <label asp-for="DesignerUserId" class="form-label fw-bold">المصمم / مهندس المعاينة</label>
+        <label asp-for="DesignerUserId" class="form-label fw-bold">المصمم</label>
         <select asp-for="DesignerUserId" asp-items="ViewBag.DesignerUsers" class="form-select">
             <option value="">-- غير محدد --</option>
         </select>
-        <small class="text-muted">المصمم هو نفسه من يخرج للمعاينة ويأخذ المقاسات</small>
+        <small class="text-muted">المصمم هو نفسه من يخرج لأخذ القياسات ويأخذ المقاسات</small>
         <span asp-validation-for="DesignerUserId" class="text-danger small d-block"></span>
     </div>
 </div>
@@ -130,7 +130,7 @@
     <div class="col-12 col-md-6">
         <label asp-for="VisitFee" class="form-label fw-bold">رسوم الزيارة والتصميم</label>
         <input asp-for="VisitFee" type="number" step="0.01" min="0" class="form-control" id="visitFeeInput" />
-        <small class="text-muted">تُحصّل قبل المعاينة: إذا كمّل الزبون تُخصم من قيمة العقد، وإذا لم يكمّل لا تُرجع.</small>
+        <small class="text-muted">تُحصّل قبل أخذ القياسات: إذا كمّل الزبون تُخصم من قيمة كراسة المواصفات، وإذا لم يكمّل لا تُرجع.</small>
         <span asp-validation-for="VisitFee" class="text-danger small d-block"></span>
     </div>
 </div>
@@ -148,7 +148,7 @@
         <div class="col-12 col-md-6 col-xl-3">
             <label asp-for="FinalAmount" class="form-label fw-bold">القيمة النهائية</label>
             <input asp-for="FinalAmount" type="number" step="0.01" min="0" class="form-control" />
-            <small class="text-muted">تتعبى وحدها من العرض المعتمد والعقد</small>
+            <small class="text-muted">تتعبى وحدها من العرض المعتمد وكراسة المواصفات</small>
             <span asp-validation-for="FinalAmount" class="text-danger small d-block"></span>
         </div>
         <div class="col-12 col-md-6 col-xl-3">

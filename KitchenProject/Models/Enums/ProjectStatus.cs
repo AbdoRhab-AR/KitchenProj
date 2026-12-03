@@ -7,7 +7,7 @@ namespace KitchenProject.Models.Enums
 		[Display(Name = "جديد")]
 		New = 1,
 
-		[Display(Name = "معاينة")]
+		[Display(Name = "أخذ القياسات")]
 		SiteVisit = 2,
 
 		[Display(Name = "تصميم")]

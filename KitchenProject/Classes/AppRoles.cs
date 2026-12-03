@@ -17,7 +17,7 @@ namespace KitchenProject.Classes
 		public const string Production = "Production";
 
 		// الأدوار التي يمكن إسنادها من شاشة المستخدمين (المبرمج مخفي)
-		// مهندس المعاينة هو نفسه المصمم: دور "Engineer" باقٍ للتوافق فقط ولا يُسند لمستخدمين جدد
+		// المصمم هو اللي ياخذ القياسات: دور "Engineer" باقٍ للتوافق فقط ولا يُسند لمستخدمين جدد
 		public static readonly string[] Assignable = { Admin, Sales, Designer, Production, Warehouse, Accountant };
 
 		public static readonly Dictionary<string, string> Names = new()
@@ -25,8 +25,8 @@ namespace KitchenProject.Classes
 			[Prog] = "المبرمج",
 			[Admin] = "المدير",
 			[Sales] = "المبيعات",
-			[Engineer] = "مصمم / مهندس معاينة",
-			[Designer] = "مصمم / مهندس معاينة",
+			[Engineer] = "مصمم",
+			[Designer] = "مصمم",
 			[Production] = "مسؤول التنفيذ",
 			[Warehouse] = "أمين المخزن",
 			[Accountant] = "المحاسب"
@@ -57,7 +57,7 @@ namespace KitchenProject.Classes
 		// "Controller:view" = اطلاع فقط، و "Controller:view|Action" = اطلاع + إجراءات محددة
 		private static readonly Dictionary<string, string[]> Screens = new()
 		{
-			// المصمم يحدد موعد المعاينة، والمبيعات تتصل بالزبون وتؤكده (Confirm)
+			// المصمم يحدد موعد أخذ القياسات، والمبيعات تتصل بالزبون وتؤكده (Confirm)
 			[Sales] = new[] { "Customers", "Projects", "SiteVisits:view|Confirm", "DesignPackages:view", "Quotes", "Contracts", "Payments" },
 			// المصمم يقيس ويصمم ويعمل عرض السعر فقط، وطلب المواد من شغل مسؤول التنفيذ
 			[Engineer] = new[] { "Projects:view|UploadPics|DeletePic", "SiteVisits", "Quotes:view", "Contracts:view", "Items:view" },

@@ -3,10 +3,10 @@
 <div asp-validation-summary="All" class="alert alert-danger rounded-3 mb-4" role="alert"></div>
 
 <!-- Basic Info -->
-<h6 class="fw-bold text-muted mb-3"><i class="fa-solid fa-circle-info me-2"></i> بيانات العقد</h6>
+<h6 class="fw-bold text-muted mb-3"><i class="fa-solid fa-circle-info me-2"></i> بيانات كراسة المواصفات</h6>
 <div class="row g-4 mb-4">
     <div class="col-12 col-md-3">
-        <label asp-for="ContractNo" class="form-label fw-bold">رقم العقد</label>
+        <label asp-for="ContractNo" class="form-label fw-bold">رقم كراسة المواصفات</label>
         <input asp-for="ContractNo" class="form-control bg-light fw-bold text-primary" readonly />
     </div>
     <div class="col-12 col-md-5">
@@ -28,7 +28,7 @@
         }
     </div>
     <div class="col-12 col-md-3">
-        <label asp-for="TotalAmount" class="form-label fw-bold">قيمة العقد <span class="text-danger">*</span></label>
+        <label asp-for="TotalAmount" class="form-label fw-bold">قيمة كراسة المواصفات <span class="text-danger">*</span></label>
         <input asp-for="TotalAmount" type="number" step="0.01" min="0" class="form-control fw-bold" />
         <span asp-validation-for="TotalAmount" class="text-danger small"></span>
     </div>
@@ -51,7 +51,7 @@
 <h6 class="fw-bold text-muted mb-3"><i class="fa-solid fa-clipboard-list me-2"></i> المواصفات الفنية</h6>
 <div class="mb-4">
     <textarea asp-for="Specifications" class="form-control" rows="11" style="line-height:1.9;"></textarea>
-    <small class="text-muted">تُطبع كما هي في العقد. اكتب بعد كل بند تفاصيله (الخامة، اللون، الماركة...).</small>
+    <small class="text-muted">تُطبع كما هي في كراسة المواصفات. اكتب بعد كل بند تفاصيله (الخامة، اللون، الماركة...).</small>
 </div>
 
 <!-- Notes & File -->
@@ -61,7 +61,7 @@
         <textarea asp-for="Notes" class="form-control" rows="5" placeholder="جدول الدفعات، شروط التأخير، مسؤوليات الطرفين..."></textarea>
     </div>
     <div class="col-12 col-lg-5">
-        <label class="form-label fw-bold">نسخة العقد الموقعة (PDF أو صورة)</label>
+        <label class="form-label fw-bold">نسخة كراسة المواصفات الموقعة (PDF أو صورة)</label>
         <input type="file" name="contractFile" accept=".pdf,.jpg,.jpeg,.png" class="form-control" />
         <small class="text-muted d-block">الحد الأقصى 10 ميجابايت</small>
         @if (!string.IsNullOrEmpty(Model.ContractFilePath))

@@ -1,6 +1,6 @@
 @model KitchenProject.Models.Entities.Contract
 @{
-    ViewData["Title"] = "العقد " + Model.ContractNo;
+    ViewData["Title"] = "كراسة المواصفات " + Model.ContractNo;
     Layout = "_DashboardLayout";
     var paidPercent = Model.TotalAmount > 0 ? (int)Math.Min(100, Math.Round(Model.PaidAmount / Model.TotalAmount * 100)) : 0;
 }
@@ -10,20 +10,20 @@
     <div>
         <nav aria-label="breadcrumb">
             <ol class="breadcrumb mb-1 small text-muted">
-                <li class="breadcrumb-item"><a asp-action="Index" class="text-decoration-none">إدارة العقود</a></li>
+                <li class="breadcrumb-item"><a asp-action="Index" class="text-decoration-none">إدارة كراسات المواصفات</a></li>
                 <li class="breadcrumb-item"><a asp-controller="Projects" asp-action="Details" asp-route-id="@Model.ProjectId" class="text-decoration-none">@Model.Projects?.ProjectName</a></li>
                 <li class="breadcrumb-item active" aria-current="page">@Model.ContractNo</li>
             </ol>
         </nav>
         <h2 class="page-header-title mb-0 d-flex flex-wrap align-items-center gap-2">
             <i class="fa-solid fa-file-contract text-primary"></i>
-            <span>عقد @Model.ContractNo</span>
+            <span>كراسة مواصفات @Model.ContractNo</span>
             <partial name="_StatusBadge" model="Model.Status" />
         </h2>
     </div>
     <div class="d-flex flex-wrap gap-2">
         <a asp-action="Print" asp-route-id="@Model.Id" target="_blank" class="btn btn-dark fw-bold rounded-3">
-            <i class="fa-solid fa-print me-1"></i> طباعة العقد
+            <i class="fa-solid fa-print me-1"></i> طباعة كراسة المواصفات
         </a>
         <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary-custom d-inline-flex align-items-center gap-2">
             <i class="fa-solid fa-pen-to-square"></i> تعديل
@@ -41,7 +41,7 @@
             <h5 class="fw-bold mb-3 text-dark"><i class="fa-solid fa-clipboard-list text-primary me-2"></i> المواصفات الفنية</h5>
             @if (string.IsNullOrWhiteSpace(Model.Specifications))
             {
-                <p class="text-muted mb-0">لم تُكتب مواصفات لهذا العقد بعد.</p>
+                <p class="text-muted mb-0">لم تُكتب مواصفات لكراسة المواصفات هذه بعد.</p>
             }
             else
             {
@@ -103,7 +103,7 @@
         <!-- Financial -->
         <div class="custom-card p-4 mb-4">
             <h6 class="fw-bold mb-3"><i class="fa-solid fa-coins text-warning me-2"></i> الموقف المالي</h6>
-            <div class="d-flex justify-content-between mb-2"><span class="text-muted fw-bold">قيمة العقد</span><span class="fw-bold">@Model.TotalAmount.ToString("N2")</span></div>
+            <div class="d-flex justify-content-between mb-2"><span class="text-muted fw-bold">قيمة كراسة المواصفات</span><span class="fw-bold">@Model.TotalAmount.ToString("N2")</span></div>
             <div class="d-flex justify-content-between mb-2"><span class="text-muted fw-bold">المدفوع</span><span class="fw-bold text-success">@Model.PaidAmount.ToString("N2")</span></div>
             <div class="d-flex justify-content-between mb-3"><span class="text-muted fw-bold">المتبقي</span><span class="fw-bold text-danger">@Model.RemainingAmount.ToString("N2")</span></div>
             <div class="progress" style="height:8px;"><div class="progress-bar bg-success" style="width:@paidPercent%"></div></div>
@@ -134,20 +134,20 @@
             @if (Model.Status != ContractStatuses.Cancelled && Model.RemainingAmount > 0)
             {
                 <a asp-controller="Payments" asp-action="Create" asp-route-contractId="@Model.Id" class="btn btn-success btn-sm fw-bold w-100 mt-3">
-                    <i class="fa-solid fa-hand-holding-dollar me-1"></i> تسجيل دفعة على العقد
+                    <i class="fa-solid fa-hand-holding-dollar me-1"></i> تسجيل دفعة على كراسة المواصفات
                 </a>
             }
             @if (Model.PaidAmount > 0)
             {
                 <a asp-controller="Payments" asp-action="Create" asp-route-contractId="@Model.Id" asp-route-isRefund="true" class="btn btn-outline-danger btn-sm fw-bold w-100 mt-2">
-                    <i class="fa-solid fa-rotate-left me-1"></i> تسجيل سند إرجاع على العقد
+                    <i class="fa-solid fa-rotate-left me-1"></i> تسجيل سند إرجاع على كراسة المواصفات
                 </a>
             }
         </div>
 
         <!-- Info -->
         <div class="custom-card p-4">
-            <h6 class="fw-bold mb-3"><i class="fa-solid fa-circle-info text-primary me-2"></i> بيانات العقد</h6>
+            <h6 class="fw-bold mb-3"><i class="fa-solid fa-circle-info text-primary me-2"></i> بيانات كراسة المواصفات</h6>
             <div class="d-flex flex-column gap-2 small">
                 <span>العميل: <strong>@Model.Projects?.Customer?.Name</strong></span>
                 <span>الهاتف: <strong>@Model.Projects?.Customer?.Phone</strong></span>
@@ -171,13 +171,13 @@
         <div class="modal-content border-0 shadow-lg rounded-4 text-start">
             <div class="modal-header border-0 pb-0">
                 <h5 class="modal-title fw-bold text-danger">
-                    <i class="fa-solid fa-triangle-exclamation me-2"></i> تأكيد حذف العقد
+                    <i class="fa-solid fa-triangle-exclamation me-2"></i> تأكيد حذف كراسة المواصفات
                 </h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body py-3">
-                هل أنت متأكد من حذف العقد <strong>@Model.ContractNo</strong>؟
-                <p class="text-muted small mb-0 mt-2">لا يمكن حذف عقد عليه دفعات مسجلة.</p>
+                هل أنت متأكد من حذف كراسة المواصفات <strong>@Model.ContractNo</strong>؟
+                <p class="text-muted small mb-0 mt-2">لا يمكن حذف كراسة مواصفات عليها دفعات مسجلة.</p>
             </div>
             <div class="modal-footer border-0 pt-0">
                 <button type="button" class="btn btn-light fw-bold" data-bs-dismiss="modal">إلغاء</button>

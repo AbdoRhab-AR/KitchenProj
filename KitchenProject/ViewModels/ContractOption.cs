@@ -1,6 +1,6 @@
 namespace KitchenProject.ViewModels
 {
-	// عقد في قائمة اختيار العقد بشاشة التحصيل
+	// كراسة مواصفات في قائمة اختيار كراسة المواصفات بشاشة التحصيل
 	public class ContractOption
 	{
 		public Guid Id { get; set; }

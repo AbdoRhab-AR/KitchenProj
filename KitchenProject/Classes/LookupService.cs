@@ -340,7 +340,7 @@ namespace KitchenProject.Classes
 					"fa-clock text-danger"));
 			}
 
-			// 2. معاينات مجدولة اليوم
+			// 2. مواعيد قياس مجدولة اليوم
 			if (AppRoles.CanAccess(user, "SiteVisits"))
 			{
 				var todayVisits = await _db.SiteVisits.AsNoTracking()
@@ -350,7 +350,7 @@ namespace KitchenProject.Classes
 				if (todayVisits > 0)
 				{
 					alerts.Add(new AppAlert(
-						$"{todayVisits} معاينات مجدولة اليوم",
+						$"{todayVisits} مواعيد قياس مجدولة اليوم",
 						"بانتظار الزيارة الميدانية ورفع المقاسات",
 						"SiteVisits", "Index", new() { ["status"] = "Scheduled" },
 						"fa-ruler-combined text-primary"));

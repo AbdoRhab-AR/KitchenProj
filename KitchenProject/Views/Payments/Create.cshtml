@@ -43,9 +43,9 @@
                 </select>
             </div>
             <div class="col-12 col-md-8">
-                <label asp-for="ContractId" class="form-label fw-bold">العقد</label>
+                <label asp-for="ContractId" class="form-label fw-bold">كراسة المواصفات</label>
                 <select asp-for="ContractId" class="form-select" id="contractId">
-                    <option value="">-- بدون عقد (عربون / دفعة مقدمة) --</option>
+                    <option value="">-- بدون كراسة مواصفات (عربون / دفعة مقدمة) --</option>
                     @foreach (var c in contracts)
                     {
                         <option value="@c.Id" data-project="@c.ProjectId" data-remaining="@c.Remaining.ToString("0.##", inv)" selected="@(c.Id == Model.ContractId)">
@@ -62,7 +62,7 @@
                     <div class="form-check mt-md-4">
                         <input asp-for="IsVisitFee" class="form-check-input" type="checkbox" />
                         <label asp-for="IsVisitFee" class="form-check-label fw-bold">رسوم زيارة وتصميم</label>
-                        <small class="d-block text-muted">تُخصم من أول عقد للمشروع، ولا تُرجع إذا أُلغي</small>
+                        <small class="d-block text-muted">تُخصم من أول كراسة مواصفات للمشروع، ولا تُرجع إذا أُلغي</small>
                     </div>
                 </div>
             }
@@ -99,7 +99,7 @@
             </div>
             <div class="col-12">
                 <label asp-for="Notes" class="form-label fw-bold">البيان</label>
-                <input asp-for="Notes" class="form-control" placeholder="مثال: الدفعة الأولى 50% من قيمة العقد" />
+                <input asp-for="Notes" class="form-control" placeholder="مثال: الدفعة الأولى 50% من قيمة كراسة المواصفات" />
             </div>
         </div>
 
@@ -120,7 +120,7 @@
         const hint = document.getElementById('remainingHint');
         const amount = document.getElementById('amount');
 
-        // يعرض فقط عقود المشروع المختار
+        // يعرض فقط كراسات مواصفات المشروع المختار
         function filterContracts() {
             let visible = [];
             contract.querySelectorAll('option[data-project]').forEach(o => {
@@ -138,7 +138,7 @@
             const isRefund = @(Model.IsRefund ? "true" : "false");
             if (opt && opt.dataset.remaining) {
                 const remaining = parseFloat(opt.dataset.remaining);
-                hint.textContent = `المتبقي على العقد: ${remaining.toLocaleString('en-US', { minimumFractionDigits: 2 })}`;
+                hint.textContent = `المتبقي على كراسة المواصفات: ${remaining.toLocaleString('en-US', { minimumFractionDigits: 2 })}`;
                 if (!isRefund) amount.max = remaining;
             } else {
                 hint.textContent = '';

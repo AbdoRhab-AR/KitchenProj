@@ -44,7 +44,7 @@ namespace KitchenProject.Models.Entities
 		[Column(TypeName = "decimal(18,2)")]
 		public decimal FinalAmount { get; set; }
 
-		// باقة التصميم المختارة قبل المعاينة، ورسوم الزيارة (سعر الباقة افتراضياً)
+		// باقة التصميم المختارة قبل أخذ القياسات، ورسوم الزيارة (سعر الباقة افتراضياً)
 		[ValidateNever]
 		public DesignPackage? DesignPackage { get; set; }
 		public Guid? DesignPackageId { get; set; }

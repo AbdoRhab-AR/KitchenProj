@@ -337,7 +337,7 @@ namespace KitchenProject.Controllers
 
 			if (await _contract.Entity.GetAll().AnyAsync(c => c.QuoteId == id))
 			{
-				TempData["Error"] = $"لا يمكن حذف عرض السعر {quote.QuoteNo} لأنه مرتبط بعقد";
+				TempData["Error"] = $"لا يمكن حذف عرض السعر {quote.QuoteNo} لأنه مرتبط بكراسة مواصفات";
 				return RedirectToAction(nameof(Details), new { id });
 			}
 

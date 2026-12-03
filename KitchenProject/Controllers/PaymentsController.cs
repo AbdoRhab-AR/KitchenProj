@@ -10,7 +10,7 @@ namespace KitchenProject.Controllers
 {
 	[ViewLayout("_DashboardLayout")]
 
-	// تحصيلات العملاء (إيصالات القبض) - كل دفعة تحدّث المدفوع في العقد المرتبط بها
+	// تحصيلات العملاء (إيصالات القبض) - كل دفعة تحدّث المدفوع في كراسة المواصفات المرتبط بها
 	public class PaymentsController : Controller
 	{
 		private readonly IUnitOfWork<CustomerPayment> _payment;
@@ -127,7 +127,7 @@ namespace KitchenProject.Controllers
 			string? defaultNotes = null;
 			if (visitFee && projectId.HasValue && !isRefund)
 			{
-				// رسوم الزيارة والتصميم قبل المعاينة: بدون عقد، وتُخصم لاحقاً من أول عقد للمشروع
+				// رسوم الزيارة والتصميم قبل أخذ القياسات: بدون كراسة مواصفات، وتُخصم لاحقاً من أول كراسة مواصفات للمشروع
 				var p = await _project.Entity.GetWhere(x => x.Id == projectId.Value)
 					.Select(x => new
 					{
@@ -165,7 +165,7 @@ namespace KitchenProject.Controllers
 			}
 			else if (projectId.HasValue && !isRefund)
 			{
-				// عقد واحد ساري على المشروع: نختاره تلقائياً
+				// كراسة مواصفات واحدة ساري على المشروع: نختاره تلقائياً
 				var contracts = await ProjectContracts(projectId.Value).Select(c => c.Id).Take(2).ToListAsync();
 				if (contracts.Count == 1)
 				{
@@ -216,19 +216,19 @@ namespace KitchenProject.Controllers
 				var contract = await _contract.Entity.GetWhere(c => c.Id == model.ContractId.Value).FirstOrDefaultAsync();
 				if (contract == null || contract.ProjectId != model.ProjectId)
 				{
-					ModelState.AddModelError(nameof(CustomerPayment.ContractId), "العقد المختار لا يتبع هذا المشروع");
+					ModelState.AddModelError(nameof(CustomerPayment.ContractId), "كراسة المواصفات المختارة لا يتبع هذا المشروع");
 				}
 				else if (!model.IsRefund && contract.Status == ContractStatuses.Cancelled)
 				{
-					ModelState.AddModelError(nameof(CustomerPayment.ContractId), "لا يمكن التحصيل على عقد ملغى");
+					ModelState.AddModelError(nameof(CustomerPayment.ContractId), "لا يمكن التحصيل على كراسة مواصفات ملغاة");
 				}
 				else if (!model.IsRefund && model.Amount > contract.RemainingAmount)
 				{
-					ModelState.AddModelError(nameof(CustomerPayment.Amount), $"المبلغ أكبر من المتبقي على العقد ({contract.RemainingAmount:N2})");
+					ModelState.AddModelError(nameof(CustomerPayment.Amount), $"المبلغ أكبر من المتبقي على كراسة المواصفات ({contract.RemainingAmount:N2})");
 				}
 				else if (model.IsRefund && model.Amount > contract.PaidAmount)
 				{
-					ModelState.AddModelError(nameof(CustomerPayment.Amount), $"مبلغ الإرجاع أكبر من المدفوع على العقد ({contract.PaidAmount:N2})");
+					ModelState.AddModelError(nameof(CustomerPayment.Amount), $"مبلغ الإرجاع أكبر من المدفوع على كراسة المواصفات ({contract.PaidAmount:N2})");
 				}
 			}
 
@@ -318,7 +318,7 @@ namespace KitchenProject.Controllers
 		private IQueryable<Contract> ProjectContracts(Guid projectId) =>
 			_contract.Entity.GetWhere(c => c.ProjectId == projectId && c.Status != ContractStatuses.Cancelled);
 
-		// المدفوع في العقد = مجموع إيصالات القبض مطروحاً منها سندات الإرجاع
+		// المدفوع في كراسة المواصفات = مجموع إيصالات القبض مطروحاً منها سندات الإرجاع
 		private async Task SyncContractPaidAsync(Guid contractId)
 		{
 			var contract = await _contract.Entity.GetByIdAsync(contractId);
@@ -344,7 +344,7 @@ namespace KitchenProject.Controllers
 			ViewBag.CashAccounts = await _lookup.CashAndBankAccountsAsync(payment.CashAccountId);
 			ViewBag.ChequeStatuses = LookupService.EnumList(payment.ChequeStatus ?? ChequeStatus.Pending);
 
-			// كل العقود غير الملغاة، والنموذج يعرض فقط عقود المشروع المختار
+			// كل كراسات المواصفات غير الملغاة، والنموذج يعرض فقط كراسات مواصفات المشروع المختار
 			ViewBag.Contracts = await _contract.Entity.GetWhere(c => c.Status != ContractStatuses.Cancelled || c.Id == payment.ContractId)
 				.OrderByDescending(c => c.Created)
 				.Select(c => new ContractOption

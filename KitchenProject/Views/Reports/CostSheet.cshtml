@@ -55,11 +55,11 @@
                 قيمة البيع
                 @if (Model.Status == ProjectStatus.Cancelled)
                 {
-                    @(contracts.Any() ? "(العقود)" : profit.SaleValue > 0 ? "(رسوم إلغاء على العميل)" : "(مشروع ملغى - بدون رسوم)")
+                    @(contracts.Any() ? "(كراسات المواصفات)" : profit.SaleValue > 0 ? "(رسوم إلغاء على العميل)" : "(مشروع ملغى - بدون رسوم)")
                 }
                 else
                 {
-                    @(profit.IsEstimate ? "(تقديرية - لا يوجد عقد)" : "(العقود)")
+                    @(profit.IsEstimate ? "(تقديرية - لا توجد كراسة مواصفات)" : "(كراسات المواصفات)")
                 }
             </td>
             <td class="fw-bold">@profit.SaleValue.ToString("N2")</td>
@@ -98,7 +98,7 @@
 {
     <table class="table table-bordered print-table mb-2">
         <thead>
-            <tr><th>العقد</th><th>التاريخ</th><th>الحالة</th><th style="width:160px;">القيمة</th></tr>
+            <tr><th>كراسة المواصفات</th><th>التاريخ</th><th>الحالة</th><th style="width:160px;">القيمة</th></tr>
         </thead>
         <tbody>
             @foreach (var c in contracts)
@@ -137,7 +137,7 @@
 }
 @if (!contracts.Any() && (quote == null || !quote.Items.Any()))
 {
-    <p class="small text-muted">لا توجد عقود أو عروض أسعار لهذا المشروع.</p>
+    <p class="small text-muted">لا توجد كراسات مواصفات أو عروض أسعار لهذا المشروع.</p>
 }
 
 <!-- Materials -->

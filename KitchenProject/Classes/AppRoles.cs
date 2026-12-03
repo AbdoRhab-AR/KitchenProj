@@ -55,7 +55,7 @@ namespace KitchenProject.Classes
 			[Engineer] = new[] { "Projects:view|UploadPics|DeletePic", "SiteVisits", "Quotes:view", "Contracts:view", "Items:view", "Stock:view|Issue", "MaterialRequests:view|Create|Cancel" },
 			[Designer] = new[] { "Projects:view|UploadPics|DeletePic", "SiteVisits", "DesignPackages:view", "Quotes", "Contracts:view", "Items:view", "Stock:view|Issue", "MaterialRequests:view|Create|Cancel" },
 			[Warehouse] = new[] { "Items", "ItemGroups", "Stock", "Purchases", "Suppliers", "SupplierPayments", "Warehouses", "MaterialRequests:view|Create|Cancel|Issue|ToPurchase" },
-			[Accountant] = new[] { "Payments", "SupplierPayments", "Expenses", "Reports", "Accounting", "Contracts:view", "Quotes:view", "Purchases:view|AddPayment|DeletePayment", "Suppliers:view", "Items:view", "Stock:view", "MaterialRequests:view" }
+			[Accountant] = new[] { "Payments", "SupplierPayments", "Expenses", "Workers", "Reports", "Accounting", "Contracts:view", "Quotes:view", "Purchases:view|AddPayment|DeletePayment", "Suppliers:view", "Items:view", "Stock:view", "MaterialRequests:view" }
 		};
 
 		public static bool IsFullAccess(ClaimsPrincipal user) => user.IsInRole(Prog) || user.IsInRole(Admin);

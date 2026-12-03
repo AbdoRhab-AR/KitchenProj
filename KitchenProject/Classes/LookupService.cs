@@ -250,6 +250,8 @@ namespace KitchenProject.Classes
 					i.Type,
 					i.PurchasePrice,
 					i.SalePrice,
+					i.BaseLength,
+					i.ExtraMeterPrice,
 					GroupName = i.Group != null ? i.Group.Code + " - " + i.Group.Name : fallbackGroupName
 				})
 				.ToListAsync();
@@ -267,6 +269,8 @@ namespace KitchenProject.Classes
 					Cost = cost,
 					Balance = balances.GetValueOrDefault(i.Id),
 					Price = usePurchasePrice ? (i.PurchasePrice > 0 ? i.PurchasePrice : cost) : Math.Max(i.SalePrice, cost),
+					BaseLength = i.BaseLength,
+					ExtraMeterPrice = i.ExtraMeterPrice,
 					GroupName = i.GroupName
 				};
 			}).ToList();
@@ -463,6 +467,8 @@ namespace KitchenProject.Classes
 		public decimal Cost { get; set; }
 		public decimal Balance { get; set; }
 		public decimal Price { get; set; }
+		public decimal BaseLength { get; set; }
+		public decimal ExtraMeterPrice { get; set; }
 		public string? GroupName { get; set; }
 	}
 }

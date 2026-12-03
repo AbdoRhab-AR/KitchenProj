@@ -49,7 +49,7 @@ namespace KitchenProject.Controllers
 				}
 				else
 				{
-					query = query.Where(s => s.Name.Contains(validName));
+					query = query.Where(s => s.Name.Contains(validName) || (s.Phone != null && s.Phone.Contains(validName)));
 				}
 			}
 

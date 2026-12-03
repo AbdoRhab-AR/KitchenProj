@@ -11,7 +11,7 @@
                 var stockText = o.Type == ItemType.Raw
                     ? (o.Balance > 0 ? $" [المتوفر: {o.Balance.ToString("0.##", inv)} {o.Unit}]" : " [رصيد المخزن: 0]")
                     : "";
-                return $"<option value=\"{o.Id}\" data-name=\"{System.Net.WebUtility.HtmlEncode(o.Name)}\" data-unit=\"{System.Net.WebUtility.HtmlEncode(o.Unit)}\" data-price=\"{o.Price.ToString("0.##", inv)}\" data-cost=\"{o.Cost.ToString("0.##", inv)}\" data-type=\"{o.Type}\" data-balance=\"{o.Balance.ToString("0.##", inv)}\"{(o.Id == selected ? " selected" : "")}>{System.Net.WebUtility.HtmlEncode(o.Code + " - " + o.Name + stockText)}</option>";
+                return $"<option value=\"{o.Id}\" data-name=\"{System.Net.WebUtility.HtmlEncode(o.Name)}\" data-unit=\"{System.Net.WebUtility.HtmlEncode(o.Unit)}\" data-price=\"{o.Price.ToString("0.##", inv)}\" data-cost=\"{o.Cost.ToString("0.##", inv)}\" data-type=\"{o.Type}\" data-base-length=\"{o.BaseLength.ToString("0.##", inv)}\" data-extra-price=\"{o.ExtraMeterPrice.ToString("0.##", inv)}\" data-balance=\"{o.Balance.ToString("0.##", inv)}\"{(o.Id == selected ? " selected" : "")}>{System.Net.WebUtility.HtmlEncode(o.Code + " - " + o.Name + stockText)}</option>";
             })) + "</optgroup>"));
 }
 
@@ -48,11 +48,12 @@
         <thead class="bg-light text-muted" style="font-size:0.85rem;">
             <tr>
                 <th style="width:40px;">#</th>
+                <th style="width:130px;" title="مطبخ، حجرة ملابس، دولاب حائط... (لو عند الزبون أكثر من حاجة)">القسم</th>
                 <th style="width:210px;">من الكتالوج</th>
                 <th>الوصف <span class="text-danger">*</span></th>
                 <th style="width:110px;">الوحدة</th>
                 <th style="width:140px;">حالة المخزن</th>
-                <th style="width:110px;">الكمية</th>
+                <th style="width:170px;">الكمية / المقاس</th>
                 <th style="width:140px;">سعر الوحدة</th>
                 <th style="width:140px;">الإجمالي</th>
                 <th style="width:50px;"></th>
@@ -63,12 +64,19 @@
             {
                 <tr class="item-row">
                     <td class="row-no text-muted fw-bold">@(i + 1)</td>
+                    <td><input name="Items[@i].Section" value="@Model.Items[i].Section" class="form-control form-control-sm section" list="sections" maxlength="60" placeholder="مطبخ" /></td>
                     <td><select name="Items[@i].ItemId" class="form-select form-select-sm catalog-select">@Html.Raw(CatalogSelect(Model.Items[i].ItemId))</select></td>
                     <td><input name="Items[@i].Description" value="@Model.Items[i].Description" class="form-control form-control-sm" placeholder="مثال: وحدات سفلية خشب MDF مع رخام" />
                         <input name="Items[@i].Notes" value="@Model.Items[i].Notes" class="form-control form-control-sm mt-1 text-muted" style="font-size:0.8rem;" placeholder="ملاحظة على البند (اختياري)" maxlength="250" /></td>
                     <td><input name="Items[@i].Unit" value="@Model.Items[i].Unit" class="form-control form-control-sm" list="units" /></td>
                     <td class="stock-status small"></td>
-                    <td><input name="Items[@i].Quantity" value="@Model.Items[i].Quantity.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)" type="number" step="0.01" min="0.01" class="form-control form-control-sm qty" /></td>
+                    <td>
+                        <input name="Items[@i].Quantity" value="@Model.Items[i].Quantity.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)" type="number" step="0.01" min="0.01" class="form-control form-control-sm qty" />
+                        <div class="len-box d-none mt-1">
+                            <div class="input-group input-group-sm"><span class="input-group-text px-1">المقاس</span><input name="Items[@i].Length" value="@Model.Items[i].Length?.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)" type="number" step="0.01" min="0" class="form-control form-control-sm len" placeholder="متر" /></div>
+                            <small class="len-hint d-block" style="font-size:0.72rem;"></small>
+                        </div>
+                    </td>
                     <td><input name="Items[@i].UnitPrice" value="@Model.Items[i].UnitPrice.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)" type="number" step="0.01" min="0" class="form-control form-control-sm price" /></td>
                     <td class="fw-bold line-total">0.00</td>
                     <td><button type="button" class="btn btn-sm btn-light border text-danger remove-row" title="حذف البند"><i class="fa-solid fa-xmark"></i></button></td>
@@ -77,6 +85,15 @@
         </tbody>
     </table>
 </div>
+<datalist id="sections">
+    <option value="مطبخ"></option>
+    <option value="حجرة ملابس"></option>
+    <option value="دولاب حائط"></option>
+    <option value="مكتبة"></option>
+    <option value="وحدة تلفزيون"></option>
+    <option value="حمام"></option>
+    <option value="أبواب"></option>
+</datalist>
 <datalist id="units">
     <option value="قطعة"></option>
     <option value="متر طولي"></option>
@@ -144,6 +161,7 @@
     </div>
     <div class="col-12 col-lg-5">
         <div class="bg-light rounded-3 p-3">
+            <div id="sectionTotals" class="d-none border-bottom pb-2 mb-2 small"></div>
             <div class="d-flex justify-content-between mb-2">
                 <span class="fw-bold text-muted">المجموع</span>
                 <span class="fw-bold" id="subtotal">0.00</span>
@@ -172,12 +190,19 @@
 <template id="rowTemplate">
     <tr class="item-row">
         <td class="row-no text-muted fw-bold"></td>
+        <td><input data-field="Section" class="form-control form-control-sm section" list="sections" maxlength="60" placeholder="مطبخ" /></td>
         <td><select data-field="ItemId" class="form-select form-select-sm catalog-select">@Html.Raw(CatalogSelect(null))</select></td>
         <td><input data-field="Description" class="form-control form-control-sm" placeholder="وصف البند" />
             <input data-field="Notes" class="form-control form-control-sm mt-1 text-muted" style="font-size:0.8rem;" placeholder="ملاحظة على البند (اختياري)" maxlength="250" /></td>
         <td><input data-field="Unit" value="قطعة" class="form-control form-control-sm" list="units" /></td>
         <td class="stock-status small"></td>
-        <td><input data-field="Quantity" value="1" type="number" step="0.01" min="0.01" class="form-control form-control-sm qty" /></td>
+        <td>
+            <input data-field="Quantity" value="1" type="number" step="0.01" min="0.01" class="form-control form-control-sm qty" />
+            <div class="len-box d-none mt-1">
+                <div class="input-group input-group-sm"><span class="input-group-text px-1">المقاس</span><input data-field="Length" type="number" step="0.01" min="0" class="form-control form-control-sm len" placeholder="متر" /></div>
+                <small class="len-hint d-block" style="font-size:0.72rem;"></small>
+            </div>
+        </td>
         <td><input data-field="UnitPrice" value="0" type="number" step="0.01" min="0" class="form-control form-control-sm price" /></td>
         <td class="fw-bold line-total">0.00</td>
         <td><button type="button" class="btn btn-sm btn-light border text-danger remove-row" title="حذف البند"><i class="fa-solid fa-xmark"></i></button></td>
@@ -293,11 +318,34 @@
 
         function recalc() {
             let subtotal = 0;
+            const bySection = new Map();
             tbody.querySelectorAll('tr.item-row').forEach(tr => {
                 const line = num(tr.querySelector('.qty')) * num(tr.querySelector('.price'));
                 tr.querySelector('.line-total').textContent = fmt(line);
                 subtotal += line;
+                const sec = (tr.querySelector('.section')?.value || '').trim() || 'بنود عامة';
+                bySection.set(sec, (bySection.get(sec) || 0) + line);
             });
+            // مجموع كل قسم يظهر لما يكون في العرض أكثر من قسم (مطبخ + حجرة ملابس...)
+            const secBox = document.getElementById('sectionTotals');
+            if (secBox) {
+                secBox.replaceChildren();
+                secBox.classList.toggle('d-none', bySection.size < 2);
+                if (bySection.size >= 2) {
+                    bySection.forEach((amount, name) => {
+                        const row = document.createElement('div');
+                        row.className = 'd-flex justify-content-between mb-1';
+                        const a = document.createElement('span');
+                        a.className = 'text-muted';
+                        a.textContent = name;
+                        const b = document.createElement('span');
+                        b.className = 'fw-semibold';
+                        b.textContent = fmt(amount);
+                        row.append(a, b);
+                        secBox.appendChild(row);
+                    });
+                }
+            }
             const discount = Math.round(subtotal * num(document.getElementById('discountPercent'))) / 100;
             const total = subtotal - discount + num(document.getElementById('tax'));
             document.getElementById('subtotal').textContent = fmt(subtotal);
@@ -327,11 +375,15 @@
         }
 
         addBtn.addEventListener('click', () => {
+            // البند الجديد ياخذ قسم البند الي قبله، باش الموظف ما يعاودش يختاره
+            const prevSection = tbody.lastElementChild?.querySelector('.section')?.value || '';
             tbody.appendChild(document.getElementById('rowTemplate').content.cloneNode(true));
+            const newRow = tbody.lastElementChild;
+            newRow.querySelector('.section').value = prevSection;
             renumber();
-            syncPriceCost(tbody.lastElementChild);
+            syncPriceCost(newRow);
             recalc();
-            tbody.lastElementChild.querySelector('input').focus();
+            newRow.querySelector('input:not(.section)').focus();
         });
 
         tbody.addEventListener('click', e => {
@@ -351,6 +403,7 @@
                 tr.querySelector('[data-field="Unit"]').value = 'قطعة';
                 tr.querySelector('.qty').value = '1';
                 tr.querySelector('.price').value = '0';
+                applyLength(tr, false);
                 syncPriceCost(tr);
             }
             renumber();
@@ -369,7 +422,10 @@
             }
 
             const rows = Array.from(tbody.querySelectorAll('tr.item-row'));
-            const firstMatch = rows.find(r => r !== tr && r.querySelector('.catalog-select')?.value === opt.value);
+            // الأصناف المسعّرة بالمقاس ما تندمجش لأن كل بند ممكن يكون بمقاس مختلف
+            const byLength = (parseFloat(opt.dataset.baseLength) || 0) > 0;
+            const sectionOf = r => (r.querySelector('.section')?.value || '').trim();
+            const firstMatch = rows.find(r => r !== tr && r.querySelector('.catalog-select')?.value === opt.value && sectionOf(r) === sectionOf(tr) && !byLength);
 
             if (firstMatch) {
                 const addRaw = parseFloat(tr.querySelector('.qty')?.value);
@@ -414,19 +470,65 @@
             tr.querySelector('[data-field="Description"]').value = opt.dataset.name;
             tr.querySelector('[data-field="Unit"]').value = opt.dataset.unit;
             tr.querySelector('.price').value = opt.dataset.price;
+            if (applyLength(tr, true)) tr.querySelector('.len').focus();
             syncPriceCost(tr);
             recalc();
         });
 
+        // التسعير بالمقاس: السعر الأساسي يغطي المقاس الأساسي، وكل متر زيادة بسعر متر الزيادة
+        // مثال: أساسي 2.11 م بـ 1500، والمقاس الفعلي 2.30 => 1500 + (0.19 × 1800) = 1842، ولو أقل ياخذ السعر الأساسي
+        function applyLength(tr, setPrice) {
+            const opt = tr.querySelector('.catalog-select')?.selectedOptions[0];
+            const box = tr.querySelector('.len-box');
+            const input = tr.querySelector('.len');
+            const hint = tr.querySelector('.len-hint');
+            if (!box) return false;
+            const base = parseFloat(opt?.dataset?.baseLength) || 0;
+            if (!opt || !opt.value || base <= 0) {
+                box.classList.add('d-none');
+                input.value = '';
+                hint.textContent = '';
+                return false;
+            }
+            box.classList.remove('d-none');
+            const basePrice = parseFloat(opt.dataset.price) || 0;
+            const extra = parseFloat(opt.dataset.extraPrice) || 0;
+            const len = parseFloat(input.value) || 0;
+            const priceInput = tr.querySelector('.price');
+            if (len <= 0) {
+                hint.className = 'len-hint d-block text-muted';
+                hint.textContent = `الأساسي ${base} م`;
+                if (setPrice) priceInput.value = String(basePrice);
+                return true;
+            }
+            const over = Math.max(0, Math.round((len - base) * 100) / 100);
+            const price = Math.round((basePrice + over * extra) * 100) / 100;
+            if (setPrice) priceInput.value = String(price);
+            hint.className = 'len-hint d-block text-success fw-bold';
+            const short = n => n.toLocaleString('en-US', { maximumFractionDigits: 2 });
+            hint.textContent = over > 0
+                ? `زيادة ${over} م × ${short(extra)} = ${short(Math.round(over * extra * 100) / 100)}`
+                : `ضمن الأساسي ${base} م`;
+            hint.title = `${short(basePrice)} + (${len} − ${base}) × ${short(extra)} = ${short(price)}`;
+            return true;
+        }
+
         document.addEventListener('input', e => {
+            if (e.target.matches('.len')) {
+                const tr = e.target.closest('tr');
+                applyLength(tr, true);
+                syncPriceCost(tr);
+                recalc();
+                return;
+            }
             if (e.target.matches('.price, .qty')) {
                 syncPriceCost(e.target.closest('tr'));
             }
-            if (e.target.matches('.qty, .price, #discountPercent, #tax')) recalc();
+            if (e.target.matches('.qty, .price, .section, #discountPercent, #tax')) recalc();
         });
 
         renumber();
-        tbody.querySelectorAll('tr.item-row').forEach(syncPriceCost);
+        tbody.querySelectorAll('tr.item-row').forEach(tr => { applyLength(tr, false); syncPriceCost(tr); });
         recalc();
     })();
 </script>

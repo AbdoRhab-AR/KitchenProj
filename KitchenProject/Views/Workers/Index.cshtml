@@ -1,0 +1,273 @@
+@model IEnumerable<KitchenProject.Models.Entities.Worker>
+@using KitchenProject.Controllers
+@{
+    ViewData["Title"] = "أجور العمال";
+    Layout = "_DashboardLayout";
+    var balances = (Dictionary<Guid, (decimal Wages, decimal Paid)>)ViewBag.Balances;
+    var rate = (decimal)ViewBag.Rate;
+    var projects = (List<WageProjectOption>)ViewBag.Projects;
+    var recent = (List<KitchenProject.Models.Entities.WorkerWage>)ViewBag.RecentWages;
+    var canEdit = AppRoles.CanAccess(User, "Workers", "AddWage");
+    var inv = System.Globalization.CultureInfo.InvariantCulture;
+    var active = Model.Where(w => w.IsActive).ToList();
+    var totalDue = balances.Values.Sum(b => b.Wages - b.Paid);
+    var pending = projects.Where(p => p.Remaining > 0).ToList();
+}
+
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
+    <div>
+        <h2 class="page-header-title mb-1">
+            <i class="fa-solid fa-helmet-safety text-primary me-2"></i> أجور العمال
+        </h2>
+        <p class="text-muted mb-0">عمال المصنع ياخذوا بالمتر على كل مشروع. الأمتار تنحسب وحدها من عرض السعر المعتمد، والأجر يتجمع في رصيد العامل لين تدفعله.</p>
+    </div>
+    @if (canEdit)
+    {
+        <div class="d-flex gap-2">
+            <button type="button" class="btn btn-primary-custom fw-bold" data-bs-toggle="modal" data-bs-target="#wageModal" @(rate <= 0 || active.Count == 0 ? "disabled" : "")>
+                <i class="fa-solid fa-plus me-1"></i> تسجيل أجر مشروع
+            </button>
+            <button type="button" class="btn btn-outline-primary fw-bold" data-bs-toggle="modal" data-bs-target="#workerModal" data-worker-new="1">
+                <i class="fa-solid fa-user-plus me-1"></i> إضافة عامل
+            </button>
+        </div>
+    }
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-12 col-md-4">
+        <div class="custom-card p-4 h-100">
+            <div class="text-muted fw-bold small mb-2"><i class="fa-solid fa-ruler-horizontal me-1"></i> أجر المتر (لكل العمال)</div>
+            @if (canEdit)
+            {
+                <form asp-action="SetRate" method="post" class="d-flex gap-2">
+                    @Html.AntiForgeryToken()
+                    <div class="input-group">
+                        <input name="rate" value="@rate.ToString("0.##", inv)" type="number" step="0.01" min="0" class="form-control fw-bold" required />
+                        <span class="input-group-text">د.ل / م</span>
+                    </div>
+                    <button type="submit" class="btn btn-outline-primary fw-bold">حفظ</button>
+                </form>
+                <small class="text-muted d-block mt-2">تغيير السعر يطبق على الأجور الجديدة فقط.</small>
+            }
+            else
+            {
+                <div class="fs-3 fw-bold text-primary">@rate.ToString("N2") <small class="fs-6 text-muted">د.ل / م</small></div>
+            }
+            @if (rate <= 0)
+            {
+                <div class="alert alert-warning small mt-2 mb-0 py-2">حدد أجر المتر باش تقدر تسجل الأجور.</div>
+            }
+        </div>
+    </div>
+    <div class="col-6 col-md-4">
+        <div class="custom-card p-4 h-100">
+            <div class="text-muted fw-bold small mb-2"><i class="fa-solid fa-hand-holding-dollar me-1"></i> مستحق للعمال</div>
+            <div class="fs-3 fw-bold text-danger">@totalDue.ToString("N2") <small class="fs-6 text-muted">د.ل</small></div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4">
+        <div class="custom-card p-4 h-100">
+            <div class="text-muted fw-bold small mb-2"><i class="fa-solid fa-diagram-project me-1"></i> مشاريع باقي أجورها</div>
+            <div class="fs-3 fw-bold text-warning-emphasis">@pending.Count</div>
+            <small class="text-muted">مشاريع متعاقد عليها وأمتارها مازال ما تسجلتش كاملة</small>
+        </div>
+    </div>
+</div>
+
+<div class="custom-card mb-4">
+    <div class="card-header-custom">
+        <h5 class="fw-bold mb-0"><i class="fa-solid fa-users-gear text-primary me-2"></i> العمال</h5>
+        <span class="badge bg-light text-dark border">@active.Count عامل</span>
+    </div>
+    @if (!Model.Any())
+    {
+        <div class="p-4 text-center text-muted">ما فيش عمال لتوا. اضغط "إضافة عامل".</div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead class="bg-light text-muted small">
+                    <tr><th class="ps-4">العامل</th><th>الهاتف</th><th>إجمالي الأجور</th><th>المدفوع</th><th>الباقي له</th><th class="pe-4"></th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var w in Model)
+                    {
+                        var b = balances.GetValueOrDefault(w.Id);
+                        var due = b.Wages - b.Paid;
+                        <tr class="@(w.IsActive ? "" : "opacity-50")">
+                            <td class="ps-4 fw-bold">@w.Name @if (!w.IsActive) { <span class="badge bg-secondary ms-1">موقوف</span> }</td>
+                            <td dir="ltr" class="text-end">@w.Phone</td>
+                            <td>@b.Wages.ToString("N2")</td>
+                            <td class="text-success">@b.Paid.ToString("N2")</td>
+                            <td class="fw-bold @(due > 0 ? "text-danger" : "text-muted")">@due.ToString("N2")</td>
+                            <td class="pe-4 text-nowrap">
+                                @if (canEdit && due > 0)
+                                {
+                                    <button type="button" class="btn btn-sm btn-success fw-bold" data-bs-toggle="modal" data-bs-target="#payModal"
+                                            data-worker-id="@w.Id" data-worker-name="@w.Name" data-due="@due.ToString("0.##", inv)">
+                                        <i class="fa-solid fa-money-bill-wave me-1"></i> دفع
+                                    </button>
+                                }
+                                <a asp-action="Statement" asp-route-id="@w.Id" class="btn btn-sm btn-light border fw-bold"><i class="fa-solid fa-file-lines me-1"></i> كشف حساب</a>
+                                @if (canEdit)
+                                {
+                                    <button type="button" class="btn btn-sm btn-light border" title="تعديل" data-bs-toggle="modal" data-bs-target="#workerModal"
+                                            data-worker-id="@w.Id" data-worker-name="@w.Name" data-worker-phone="@w.Phone" data-worker-notes="@w.Notes" data-worker-active="@(w.IsActive ? "1" : "0")">
+                                        <i class="fa-solid fa-pen"></i>
+                                    </button>
+                                    @if (b.Wages == 0 && b.Paid == 0)
+                                    {
+                                        <form asp-action="DeleteWorker" asp-route-id="@w.Id" method="post" class="d-inline" onsubmit="return confirm('حذف العامل؟')">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="btn btn-sm btn-light border text-danger" title="حذف"><i class="fa-solid fa-trash-can"></i></button>
+                                        </form>
+                                    }
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+
+<div class="custom-card">
+    <div class="card-header-custom">
+        <h5 class="fw-bold mb-0"><i class="fa-solid fa-clock-rotate-left text-primary me-2"></i> آخر الأجور المسجلة</h5>
+    </div>
+    @if (!recent.Any())
+    {
+        <div class="p-4 text-center text-muted">ما تسجلت أجور لتوا.</div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead class="bg-light text-muted small">
+                    <tr><th class="ps-4">التاريخ</th><th>العامل</th><th>المشروع</th><th>الأمتار</th><th>سعر المتر</th><th>الأجر</th><th class="pe-4"></th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var r in recent)
+                    {
+                        <tr>
+                            <td class="ps-4">@r.WageDate.ToString("yyyy/MM/dd")</td>
+                            <td class="fw-bold">@r.Worker.Name</td>
+                            <td><a asp-controller="Projects" asp-action="Details" asp-route-id="@r.ProjectId" class="text-decoration-none">@r.Project.ProjectNo</a> <span class="text-muted small">@r.Project.ProjectName</span></td>
+                            <td>@r.Meters.ToString("0.##") م</td>
+                            <td>@r.Rate.ToString("N2")</td>
+                            <td class="fw-bold">@r.Amount.ToString("N2")</td>
+                            <td class="pe-4">
+                                @if (canEdit)
+                                {
+                                    <form asp-action="DeleteWage" asp-route-id="@r.Id" method="post" class="d-inline" onsubmit="return confirm('حذف الأجر؟')">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn btn-sm btn-light border text-danger" title="حذف"><i class="fa-solid fa-trash-can"></i></button>
+                                    </form>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+
+@if (canEdit)
+{
+    <partial name="_WageModal" model="new KitchenProject.Controllers.WageModalModel { Workers = active, Projects = projects, Rate = rate }" />
+
+    <!-- Worker modal (add / edit) -->
+    <div class="modal fade" id="workerModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <form asp-action="SaveWorker" method="post" class="modal-content">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="Id" id="wkId" value="@Guid.Empty" />
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold" id="wkTitle">إضافة عامل</h5>
+                    <button type="button" class="btn-close ms-0 me-auto" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <label class="form-label fw-bold">اسم العامل</label>
+                    <input name="Name" id="wkName" class="form-control mb-3" maxlength="100" required />
+                    <label class="form-label fw-bold">الهاتف</label>
+                    <input name="Phone" id="wkPhone" class="form-control mb-3" maxlength="20" dir="ltr" />
+                    <label class="form-label fw-bold">ملاحظات</label>
+                    <input name="Notes" id="wkNotes" class="form-control mb-3" maxlength="250" />
+                    <div class="form-check" id="wkActiveBox">
+                        <input class="form-check-input" type="checkbox" name="IsActive" value="true" id="wkActive" checked />
+                        <input type="hidden" name="IsActive" value="false" />
+                        <label class="form-check-label fw-bold" for="wkActive">عامل فعال</label>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary-custom fw-bold"><i class="fa-solid fa-floppy-disk me-1"></i> حفظ</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Pay modal -->
+    <div class="modal fade" id="payModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <form asp-action="Pay" method="post" class="modal-content">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="workerId" id="payWorker" />
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold">دفعة للعامل <span id="payName" class="text-primary"></span></h5>
+                    <button type="button" class="btn-close ms-0 me-auto" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="alert alert-light border small">الباقي له: <b id="payDue"></b> د.ل</div>
+                    <label class="form-label fw-bold">المبلغ</label>
+                    <input name="amount" id="payAmount" type="number" step="0.01" min="0.01" class="form-control fw-bold mb-3" required />
+                    <div class="row g-3">
+                        <div class="col-6">
+                            <label class="form-label fw-bold">طريقة الدفع</label>
+                            <select name="payment" class="form-select">
+                                <option value="@((int)PaymentMethod.Cash)">كاش</option>
+                                <option value="@((int)PaymentMethod.Transfer)">حوالة مصرفية</option>
+                            </select>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label fw-bold">التاريخ</label>
+                            <input name="paymentDate" type="date" value="@DateTime.Today.ToString("yyyy-MM-dd")" class="form-control" />
+                        </div>
+                    </div>
+                    <label class="form-label fw-bold mt-3">ملاحظات</label>
+                    <input name="notes" class="form-control" maxlength="250" />
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-success fw-bold"><i class="fa-solid fa-money-bill-wave me-1"></i> تأكيد الدفع</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('workerModal').addEventListener('show.bs.modal', e => {
+            const d = e.relatedTarget?.dataset || {};
+            const isNew = !d.workerId;
+            document.getElementById('wkTitle').textContent = isNew ? 'إضافة عامل' : 'تعديل العامل';
+            document.getElementById('wkId').value = d.workerId || '@Guid.Empty';
+            document.getElementById('wkName').value = d.workerName || '';
+            document.getElementById('wkPhone').value = d.workerPhone || '';
+            document.getElementById('wkNotes').value = d.workerNotes || '';
+            document.getElementById('wkActive').checked = isNew || d.workerActive === '1';
+            document.getElementById('wkActiveBox').classList.toggle('d-none', isNew);
+        });
+        document.getElementById('workerModal').addEventListener('shown.bs.modal', () => document.getElementById('wkName').focus());
+        document.getElementById('payModal').addEventListener('show.bs.modal', e => {
+            const d = e.relatedTarget?.dataset || {};
+            document.getElementById('payWorker').value = d.workerId || '';
+            document.getElementById('payName').textContent = d.workerName || '';
+            document.getElementById('payDue').textContent = Number(d.due || 0).toLocaleString('en-US', { minimumFractionDigits: 2 });
+            const amount = document.getElementById('payAmount');
+            amount.value = d.due || '';
+            amount.max = d.due || '';
+        });
+    </script>
+}

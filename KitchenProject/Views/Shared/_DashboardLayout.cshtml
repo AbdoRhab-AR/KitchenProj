@@ -414,7 +414,8 @@
                 {
                     ("Payments", "Index", "fa-wallet", "إيصالات القبض", "Payments"),
                     ("SupplierPayments", "Index", "fa-file-invoice-dollar", "صرف للموردين", "SupplierPayments"),
-                    ("Expenses", "Index", "fa-money-bill-transfer", "المصروفات", "Expenses")
+                    ("Expenses", "Index", "fa-money-bill-transfer", "المصروفات", "Expenses"),
+                    ("Workers", "Index", "fa-helmet-safety", "أجور العمال", "Workers")
                 }),
                 ("المالية والإدارة", "fa-chart-line", "التقارير المالية", new[]
                 {
@@ -489,7 +490,7 @@
             </button>
 
             <form method="get" asp-controller="Projects" asp-action="Index" class="d-none d-md-flex align-items-center position-relative m-0" style="width: 300px;" data-name-search-form="true">
-                <input type="text" name="searchString" class="form-control rounded-pill bg-light border-0 ps-5 pe-3" placeholder="بحث سريع باسم العميل أو المشروع..." autocomplete="off" style="height: 42px; font-size: 0.88rem;">
+                <input type="text" name="searchString" class="form-control rounded-pill bg-light border-0 ps-5 pe-3" placeholder="بحث سريع: عميل، مشروع، هاتف، رقم..." autocomplete="off" style="height: 42px; font-size: 0.88rem;">
                 <i class="fa-solid fa-magnifying-glass text-muted position-absolute start-0 ms-3 pointer-events-none"></i>
             </form>
         </div>

@@ -32,6 +32,11 @@ namespace KitchenProject.Models.Entities
         [Range(5, 200, ErrorMessage = "عدد الصفوف في الصفحة يجب أن يكون بين {1} و {2}")]
         public int PageSize { get; set; } = 10;
 
+        // أجر عامل المصنع للمتر الواحد (سعر واحد لكل العمال)، يُحفظ في كل أجر وقت تسجيله
+        [Range(0, 100000000, ErrorMessage = "سعر المتر غير صالح")]
+        [Column(TypeName = "decimal(18,2)")]
+        public decimal WorkerMeterRate { get; set; }
+
         [NotMapped]
         public IFormFile? Logo { get; set; }
 

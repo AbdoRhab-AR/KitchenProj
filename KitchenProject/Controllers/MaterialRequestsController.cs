@@ -70,7 +70,8 @@ namespace KitchenProject.Controllers
 				}
 				else
 				{
-					query = query.Where(r => r.Project.ProjectName.Contains(validName)
+					query = query.Where(r => r.RequestNo.Contains(validName) || r.Project.ProjectNo.Contains(validName)
+										  || r.Project.ProjectName.Contains(validName)
 										  || r.Project.Customer.Name.Contains(validName)
 										  || (r.RequestedBy != null && r.RequestedBy.UserProfile != null && r.RequestedBy.UserProfile.DisplayName.Contains(validName)));
 				}

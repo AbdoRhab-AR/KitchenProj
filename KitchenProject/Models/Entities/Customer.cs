@@ -14,7 +14,8 @@ namespace KitchenProject.Models.Entities
 		[SafeName(strictlyLettersOnly: true)]
 		public required string Name { get; set; }
 
-		[RegularExpression(@"^\d{10}$", ErrorMessage = "رقم الهاتف يجب أن يكون 10 رقماً")]
+		[Required(ErrorMessage = "رقم الهاتف مطلوب")]
+		[RegularExpression(@"^\d{10}$", ErrorMessage = "رقم الهاتف 10 أرقام، مثل 0912345678")]
 		public required string Phone { get; set; }
 
 		[MaxLength(14)]
@@ -23,16 +24,14 @@ namespace KitchenProject.Models.Entities
 		[MaxLength(30), EmailAddress(ErrorMessage = "البريد الإلكتروني غير صالح")]
 		public string? Email { get; set; }
 
-		[Required(ErrorMessage = "العنوان مطلوب")]
+		// الإجباري الاسم والهاتف فقط حتى تكون إضافة العميل سريعة على الموظف
 		[MaxLength(250)]
-		public required string Address { get; set; }
+		public string? Address { get; set; }
 
-		[Required(ErrorMessage = "المدينة مطلوبة")]
 		[MaxLength(100)]
-		public required string City { get; set; }
+		public string? City { get; set; }
 
-		[Required(ErrorMessage = "الملاحظات مطلوبة")]
-		public required string Notes { get; set; }
+		public string? Notes { get; set; }
 
 		public ICollection<Project> Projects { get; set; } = new List<Project>();
 	}

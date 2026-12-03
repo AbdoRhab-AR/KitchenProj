@@ -53,7 +53,7 @@ namespace KitchenProject.Controllers
 				{
 					query = query.Where(e => (e.Description != null && e.Description.Contains(validName))
 										  || e.ExpenseType.Contains(validName)
-										  || (e.Project != null && (e.Project.ProjectName.Contains(validName) || e.Project.Customer.Name.Contains(validName))));
+										  || (e.Project != null && (e.Project.ProjectName.Contains(validName) || e.Project.ProjectNo.Contains(validName) || e.Project.Customer.Name.Contains(validName))));
 				}
 			}
 
@@ -97,7 +97,7 @@ namespace KitchenProject.Controllers
 			{
 				query = query.Where(e => (e.Description != null && e.Description.Contains(validName))
 									  || e.ExpenseType.Contains(validName)
-									  || (e.Project != null && (e.Project.ProjectName.Contains(validName) || e.Project.Customer.Name.Contains(validName))));
+									  || (e.Project != null && (e.Project.ProjectName.Contains(validName) || e.Project.ProjectNo.Contains(validName) || e.Project.Customer.Name.Contains(validName))));
 			}
 
 			if (scope == "project") query = query.Where(e => e.ProjectId != null);

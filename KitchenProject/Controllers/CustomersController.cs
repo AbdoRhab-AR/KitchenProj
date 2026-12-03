@@ -42,7 +42,8 @@ namespace KitchenProject.Controllers
                 }
                 else
                 {
-                    query = query.Where(c => c.Name.Contains(validName));
+                    query = query.Where(c => c.Name.Contains(validName) || c.CustomerNo.Contains(validName)
+                        || c.Phone.Contains(validName) || (c.Phone2 != null && c.Phone2.Contains(validName)));
                 }
             }
 
@@ -232,10 +233,7 @@ namespace KitchenProject.Controllers
             {
                 CustomerNo = nextNo,
                 Name = "",
-                Phone = "",
-                Address = "",
-                City = "",
-                Notes = ""
+                Phone = ""
             };
 
             return View(model);
@@ -255,6 +253,13 @@ namespace KitchenProject.Controllers
 
                 _customer.Entity.Insert(customer);
                 await _customer.SaveAsync();
+
+                // الخطوة التالية دائماً فتح مشروع للعميل، فننقل الموظف لها مباشرة والعميل مختار
+                if (AppRoles.CanAccess(User, "Projects", "Create"))
+                {
+                    TempData["Success"] = $"تم حفظ العميل \"{customer.Name}\" برقم {customer.CustomerNo}. كمّل بيانات مشروعه.";
+                    return RedirectToAction("Create", "Projects", new { customerId = customer.Id });
+                }
 
                 TempData["Success"] = $"تم إضافة العميل \"{customer.Name}\" بنجاح برقم {customer.CustomerNo}";
                 return RedirectToAction(nameof(Index));

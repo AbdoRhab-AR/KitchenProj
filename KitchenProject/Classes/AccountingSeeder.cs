@@ -32,6 +32,7 @@ namespace KitchenProject.Classes
 			new("2120", "دفعات مقدمة من العملاء", AccountType.Liability, "21", true),
 			new("2130", "مصروفات مستحقة", AccountType.Liability, "21", true),
 			new("2140", "شيكات مؤجلة الدفع", AccountType.Liability, "21", true, "ChequesPayable"),
+			new("2150", "أجور عمال مستحقة", AccountType.Liability, "21", true, "WagesPayable"),
 			new("22", "الخصوم طويلة الأجل", AccountType.Liability, "2", false),
 			new("2210", "قروض", AccountType.Liability, "22", true),
 
@@ -49,6 +50,7 @@ namespace KitchenProject.Classes
 			new("5100", "تكلفة الخامات المصروفة للمشاريع", AccountType.Expense, "5", true, "COGS"),
 			new("5200", "مصروفات المشاريع المباشرة", AccountType.Expense, "5", true, "ProjectExpenses"),
 			new("5300", "فروقات وتسويات المخزون", AccountType.Expense, "5", true, "StockAdjust"),
+			new("5400", "أجور عمال المصنع (بالمتر)", AccountType.Expense, "5", true, "WorkerWages"),
 
 			new("6", "المصروفات التشغيلية", AccountType.Expense, null, false),
 			new("6100", "رواتب وأجور", AccountType.Expense, "6", true, "ExpSalaries"),

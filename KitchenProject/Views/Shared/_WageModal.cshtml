@@ -1,0 +1,116 @@
+@model KitchenProject.Controllers.WageModalModel
+@{
+    var inv = System.Globalization.CultureInfo.InvariantCulture;
+    var fixedProject = Model.FixedProjectId.HasValue ? Model.Projects.FirstOrDefault(p => p.Id == Model.FixedProjectId) : null;
+}
+<!-- تسجيل أجر عامل: يختار العامل والمشروع، والأمتار تتعبى وحدها من عرض السعر المعتمد (الباقي الي ما تسجلش) -->
+<div class="modal fade" id="wageModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <form asp-controller="Workers" asp-action="AddWage" method="post" class="modal-content" id="wageForm">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="returnUrl" value="@Model.ReturnUrl" />
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold"><i class="fa-solid fa-helmet-safety text-primary me-1"></i> تسجيل أجر عامل</h5>
+                <button type="button" class="btn-close ms-0 me-auto" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <label class="form-label fw-bold">العامل</label>
+                <select name="workerId" class="form-select mb-3" required>
+                    @if (Model.Workers.Count != 1)
+                    {
+                        <option value="">اختر العامل</option>
+                    }
+                    @foreach (var w in Model.Workers)
+                    {
+                        <option value="@w.Id">@w.Name</option>
+                    }
+                </select>
+
+                <label class="form-label fw-bold">المشروع</label>
+                @if (fixedProject != null)
+                {
+                    <input type="hidden" name="projectId" value="@fixedProject.Id" />
+                    <select class="form-select mb-1" id="wageProject" disabled>
+                        <option value="@fixedProject.Id" data-meters="@fixedProject.Meters.ToString("0.##", inv)" data-remaining="@fixedProject.Remaining.ToString("0.##", inv)" data-assigned="@fixedProject.Assigned.ToString("0.##", inv)" selected>@fixedProject.Label</option>
+                    </select>
+                }
+                else
+                {
+                    <select name="projectId" class="form-select mb-1" id="wageProject" required>
+                        <option value="">اختر المشروع</option>
+                        @foreach (var p in Model.Projects.OrderByDescending(p => p.Remaining > 0))
+                        {
+                            <option value="@p.Id" data-meters="@p.Meters.ToString("0.##", inv)" data-remaining="@p.Remaining.ToString("0.##", inv)" data-assigned="@p.Assigned.ToString("0.##", inv)">@p.Label@(p.Remaining > 0 ? $" — باقي {p.Remaining:0.##} م" : "")</option>
+                        }
+                    </select>
+                }
+                <small class="d-block text-muted mb-3" id="wageInfo"></small>
+
+                <div class="row g-3">
+                    <div class="col-6">
+                        <label class="form-label fw-bold">الأمتار</label>
+                        <div class="input-group">
+                            <input name="meters" id="wageMeters" type="number" step="0.01" min="0.01" class="form-control fw-bold" required />
+                            <span class="input-group-text">م</span>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label fw-bold">التاريخ</label>
+                        <input name="wageDate" type="date" value="@DateTime.Today.ToString("yyyy-MM-dd")" class="form-control" />
+                    </div>
+                </div>
+
+                <div class="alert alert-primary border-0 d-flex justify-content-between align-items-center mt-3 mb-3 py-2">
+                    <span class="small"><span id="wageCalc">0 م</span> × @Model.Rate.ToString("N2")</span>
+                    <span class="fs-5 fw-bold" id="wageAmount">0.00 د.ل</span>
+                </div>
+
+                <label class="form-label fw-bold">ملاحظات (اختياري)</label>
+                <input name="notes" class="form-control" maxlength="250" placeholder="مثال: تصنيع فقط" />
+            </div>
+            <div class="modal-footer">
+                <button type="submit" class="btn btn-primary-custom fw-bold"><i class="fa-solid fa-floppy-disk me-1"></i> تسجيل الأجر</button>
+            </div>
+        </form>
+    </div>
+</div>
+<script>
+    (function () {
+        const rate = @Model.Rate.ToString("0.##", inv);
+        const project = document.getElementById('wageProject');
+        const meters = document.getElementById('wageMeters');
+        const info = document.getElementById('wageInfo');
+        const fmt = n => n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+        function calc() {
+            const m = parseFloat(meters.value) || 0;
+            document.getElementById('wageCalc').textContent = `${m} م`;
+            document.getElementById('wageAmount').textContent = `${fmt(Math.round(m * rate * 100) / 100)} د.ل`;
+        }
+
+        // اختيار المشروع يعبي الأمتار الباقية وحدها
+        function fill() {
+            const opt = project.selectedOptions[0];
+            if (!opt || !opt.value) { info.textContent = ''; meters.value = ''; calc(); return; }
+            const total = parseFloat(opt.dataset.meters) || 0;
+            const assigned = parseFloat(opt.dataset.assigned) || 0;
+            const remaining = parseFloat(opt.dataset.remaining) || 0;
+            if (total > 0) {
+                info.textContent = `أمتار المشروع من عرض السعر: ${total} م` + (assigned > 0 ? ` — تسجل منها ${assigned} م، الباقي ${remaining} م` : '');
+                meters.value = remaining > 0 ? remaining : '';
+            } else {
+                info.textContent = 'المشروع ما عندهش عرض سعر معتمد بالأمتار، اكتب الأمتار.';
+                meters.value = '';
+            }
+            calc();
+        }
+
+        project.addEventListener('change', fill);
+        meters.addEventListener('input', calc);
+        document.getElementById('wageModal').addEventListener('show.bs.modal', fill);
+        document.getElementById('wageModal').addEventListener('shown.bs.modal', () => {
+            const worker = document.querySelector('#wageForm [name="workerId"]');
+            (worker.value ? meters : worker).focus();
+        });
+    })();
+</script>

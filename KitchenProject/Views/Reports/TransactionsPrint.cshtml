@@ -13,7 +13,7 @@
         ? $"{(from.HasValue ? from.Value.ToString("yyyy/MM/dd") : "البداية")} - {(to.HasValue ? to.Value.ToString("yyyy/MM/dd") : "اليوم")}"
         : "كل الفترات";
     ViewData["DocNo"] = period;
-    var kindName = kind switch { "receipt" => "إيصالات القبض", "supplier" => "دفعات الموردين", "expense" => "المصروفات", _ => "كل الحركات" };
+    var kindName = kind switch { "receipt" => "إيصالات القبض", "supplier" => "دفعات الموردين", "expense" => "المصروفات", "worker" => "دفعات العمال", _ => "كل الحركات" };
     int n = 0;
 }
 

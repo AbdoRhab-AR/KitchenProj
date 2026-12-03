@@ -25,10 +25,12 @@
 
     // البحث بالاسم فقط: حروف عربية وإنجليزية ومسافات فقط
     const NAME_ONLY_REGEX = /^[\u0621-\u064A\u066E-\u06D3\u064B-\u065Fa-zA-Z\s]+$/;
-    const DANGEROUS_SYMBOLS_REGEX = /[<>'"`;=\\|&${}\[\]^~%*+!?@#]|--|\/\*|\*\/|0x[0-9a-fA-F]+/;
+    // البحث العام: الاسم أو الهاتف أو الكود أو الرقم (حروف وأرقام ومسافات و - / .)
+    const SEARCH_TEXT_REGEX = /^[ء-يٮ-ۓً-ٟ٠-٩a-zA-Z0-9\s\-\/.]+$/;
+    const DANGEROUS_SYMBOLS_REGEX =/[<>'"`;=\\|&${}\[\]^~%*+!?@#]|--|\/\*|\*\/|0x[0-9a-fA-F]+/;
 
     const SECURITY_ERROR_MESSAGE =
-        'يُسمح بالبحث بالاسم فقط (حروف عربية أو إنجليزية) ولا يُسمح بإدخال الأرقام أو الرموز أو الأوامر.';
+        'اكتب الاسم أو الهاتف أو الرقم فقط، بدون رموز.';
 
     const KitchenNameValidator = {
         /**
@@ -44,15 +46,8 @@
                 return { valid: false, clean: '', error: SECURITY_ERROR_MESSAGE };
             }
 
-            if (DANGEROUS_SYMBOLS_REGEX.test(trimmed) || !NAME_ONLY_REGEX.test(trimmed)) {
+            if (DANGEROUS_SYMBOLS_REGEX.test(trimmed) || !SEARCH_TEXT_REGEX.test(trimmed)) {
                 return { valid: false, clean: '', error: SECURITY_ERROR_MESSAGE };
-            }
-
-            const tokens = trimmed.split(' ').filter(Boolean);
-            for (const token of tokens) {
-                if (BLOCKED_COMMANDS.has(token.toLowerCase())) {
-                    return { valid: false, clean: '', error: SECURITY_ERROR_MESSAGE };
-                }
             }
 
             return { valid: true, clean: trimmed, error: null };
@@ -92,6 +87,7 @@
                 .replace(/[أإآ]/g, 'ا')
                 .replace(/ة/g, 'ه')
                 .replace(/ى/g, 'ي')
+                .replace(/[٠-٩]/g, d => String(d.charCodeAt(0) - 0x0660))
                 .replace(/\s+/g, ' ')
                 .trim();
         },
@@ -432,7 +428,7 @@
             // شريط علوي توضيحي داخل القائمة
             const header = document.createElement('div');
             header.className = 'ks-dropdown-header';
-            header.innerHTML = `<span><i class="fa-solid fa-magnifying-glass me-1 text-primary"></i> البحث متاح بالاسم فقط</span>`;
+            header.innerHTML = `<span><i class="fa-solid fa-magnifying-glass me-1 text-primary"></i> ابحث بالاسم أو الكود</span>`;
             this.portal.appendChild(header);
 
             const allOptions = Array.from(this.select.options).filter(o => !o.hidden && !o.disabled);
@@ -458,9 +454,11 @@
                 const optDataName = opt.dataset.name ? KitchenNameValidator.normalize(opt.dataset.name) : '';
                 const normalizedName = KitchenNameValidator.normalize(parsed.pureName);
 
-                // المطابقة بالاسم فقط (تجاهل الكود أو الرقم عند البحث)
+                // المطابقة بالاسم أو الكود أو أي جزء من نص الخيار (مثل رقم الهاتف)
                 if (normalizedQuery) {
-                    const matchesName = normalizedName.includes(normalizedQuery) || (optDataName && optDataName.includes(normalizedQuery));
+                    const matchesName = normalizedName.includes(normalizedQuery)
+                        || (optDataName && optDataName.includes(normalizedQuery))
+                        || KitchenNameValidator.normalize(parsed.fullText).includes(normalizedQuery);
                     if (!matchesName) return;
                 }
 
@@ -510,7 +508,7 @@
             if (this.filteredOptions.length === 0) {
                 const emptyEl = document.createElement('div');
                 emptyEl.className = 'ks-empty-state';
-                emptyEl.innerHTML = `<i class="fa-solid fa-user-magnifying-glass d-block mb-1 fs-5 opacity-50"></i>لا توجد نتائج مطابقة للاسم المدخل`;
+                emptyEl.innerHTML = `<i class="fa-solid fa-user-magnifying-glass d-block mb-1 fs-5 opacity-50"></i>لا توجد نتائج مطابقة`;
                 this.portal.appendChild(emptyEl);
             } else {
                 if (this.activeIndex === -1 && normalizedQuery) {

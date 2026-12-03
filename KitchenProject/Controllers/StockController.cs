@@ -58,7 +58,7 @@ namespace KitchenProject.Controllers
 				}
 				else
 				{
-					query = query.Where(i => i.Name.Contains(validName));
+					query = query.Where(i => i.Name.Contains(validName) || i.Code.Contains(validName));
 				}
 			}
 

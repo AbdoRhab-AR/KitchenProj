@@ -14,7 +14,11 @@
     var paidTotal = Model.CustomerPayments
         .Where(p => !(p.Payment == PaymentMethod.Chek && p.ChequeStatus == ChequeStatus.Bounced))
         .Sum(p => p.IsRefund ? -p.Amount : p.Amount);
-    var expensesTotal = Model.Expenses.Sum(e => e.Amount);
+    // أجور عمال المصنع بالمتر جزء من مصروفات المشروع
+    var wages = ViewBag.Wages as List<WorkerWage> ?? new();
+    var wageModal = ViewBag.WageModal as KitchenProject.Controllers.WageModalModel;
+    var wagesTotal = wages.Sum(w => w.Amount);
+    var expensesTotal = Model.Expenses.Sum(e => e.Amount) + wagesTotal;
     var saleValue = ProfitService.SaleValue(contractsTotal, Model.FinalAmount, Model.EstimatedAmount, Model.Status, Model.CancellationFee);
     var remaining = saleValue - paidTotal;
     var paidPercent = saleValue > 0 ? (int)Math.Min(100, Math.Round(paidTotal / saleValue * 100)) : 0;
@@ -69,6 +73,18 @@
         <a asp-action="SpecSheet" asp-route-id="@Model.Id" target="_blank" class="btn btn-dark fw-bold rounded-3" title="ورقة المواصفات للمصمم والعميل">
             <i class="fa-solid fa-print me-1"></i> ورقة المواصفات
         </a>
+        @if (AppRoles.CanAccess(User, "Projects", "Advance") && Model.Status is ProjectStatus.Contracted or ProjectStatus.InProgress or ProjectStatus.Delivered)
+        {
+            var toDelivered = Model.Status != ProjectStatus.Delivered;
+            <form asp-action="Advance" asp-route-id="@Model.Id" method="post" class="d-inline m-0"
+                  onsubmit="return confirm('@(toDelivered ? "تأكيد تسليم المشروع للزبون؟" : "تأكيد إغلاق المشروع؟")')">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="to" value="@(toDelivered ? ProjectStatus.Delivered : ProjectStatus.Closed)" />
+                <button type="submit" class="btn @(toDelivered ? "btn-success" : "btn-outline-success") fw-bold rounded-3">
+                    <i class="fa-solid @(toDelivered ? "fa-truck-ramp-box" : "fa-lock") me-1"></i> @(toDelivered ? "تم التسليم" : "إغلاق المشروع")
+                </button>
+            </form>
+        }
         <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary-custom d-inline-flex align-items-center gap-2">
             <i class="fa-solid fa-pen-to-square"></i>
             <span>تعديل</span>
@@ -322,11 +338,48 @@
                 {
                     <a asp-controller="Expenses" asp-action="Create" asp-route-projectId="@Model.Id" class="btn btn-sm btn-outline-danger fw-bold"><i class="fa-solid fa-money-bill-transfer me-1"></i> تسجيل مصروف</a>
                 }
+                @if (wageModal != null)
+                {
+                    <button type="button" class="btn btn-sm btn-outline-primary fw-bold" data-bs-toggle="modal" data-bs-target="#wageModal" @(wageModal.Rate <= 0 || wageModal.Workers.Count == 0 ? "disabled" : "")
+                            title="@(wageModal.Rate <= 0 ? "حدد أجر المتر من صفحة أجور العمال" : wageModal.Workers.Count == 0 ? "أضف العمال من صفحة أجور العمال" : "")">
+                        <i class="fa-solid fa-helmet-safety me-1"></i> أجر العمال
+                        @if (wageModal.Projects[0].Remaining > 0)
+                        {
+                            <span class="badge bg-warning text-dark ms-1">باقي @wageModal.Projects[0].Remaining.ToString("0.##") م</span>
+                        }
+                    </button>
+                }
                 @if (AppRoles.CanAccess(User, "Reports", "CostSheet"))
                 {
                     <a asp-controller="Reports" asp-action="CostSheet" asp-route-id="@Model.Id" target="_blank" class="btn btn-sm btn-outline-secondary fw-bold"><i class="fa-solid fa-print me-1"></i> فاتورة التكلفة والمقارنة</a>
                 }
             </div>
+            @if (wages.Any())
+            {
+                <div class="small mb-3">
+                    @foreach (var w in wages)
+                    {
+                        <div class="d-flex justify-content-between align-items-center border-bottom py-1">
+                            <span>
+                                <span class="badge bg-primary-subtle text-primary border">أجر عامل</span>
+                                <span class="fw-semibold">@w.Worker.Name</span>
+                                <span class="text-muted">@w.WageDate.ToString("yyyy/MM/dd") — @w.Meters.ToString("0.##") م × @w.Rate.ToString("N2") @w.Notes</span>
+                            </span>
+                            <span class="d-flex align-items-center gap-2">
+                                <strong class="text-danger">@w.Amount.ToString("N2")</strong>
+                                @if (wageModal != null)
+                                {
+                                    <form asp-controller="Workers" asp-action="DeleteWage" asp-route-id="@w.Id" method="post" class="d-inline" onsubmit="return confirm('حذف الأجر؟')">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="returnUrl" value="@wageModal.ReturnUrl" />
+                                        <button type="submit" class="btn btn-sm btn-link text-danger p-0" title="حذف"><i class="fa-solid fa-xmark"></i></button>
+                                    </form>
+                                }
+                            </span>
+                        </div>
+                    }
+                </div>
+            }
             @if (Model.Expenses.Any())
             {
                 <div class="small mb-3">
@@ -815,4 +868,9 @@
             </div>
         </div>
     </div>
+}
+
+@if (wageModal != null)
+{
+    <partial name="_WageModal" model="wageModal" />
 }

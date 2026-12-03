@@ -60,7 +60,7 @@ namespace KitchenProject.Controllers
 				}
 				else
 				{
-					query = query.Where(i => i.Name.Contains(validName));
+					query = query.Where(i => i.Name.Contains(validName) || i.Code.Contains(validName));
 				}
 			}
 
@@ -285,6 +285,11 @@ namespace KitchenProject.Controllers
 			{
 				ModelState.AddModelError(nameof(Item.SalePrice), "سعر البيع لا يمكن أن يكون أقل من سعر الشراء / التكلفة");
 			}
+
+			if (item.BaseLength > 0 && item.ExtraMeterPrice <= 0)
+				ModelState.AddModelError(nameof(Item.ExtraMeterPrice), "اكتب سعر متر الزيادة للصنف المسعّر بالمقاس");
+			if (item.BaseLength <= 0)
+				item.ExtraMeterPrice = 0;
 		}
 
 		private async Task FillSelectListsAsync(Item item)

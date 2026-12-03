@@ -74,6 +74,16 @@ namespace KitchenProject.Controllers
 					.Select(e => new FinancialMove("مصروف", e.ExpenseDate, "", e.ExpenseType, e.ProjectNo, e.Description ?? "", e.Payment, 0, e.Amount)));
 			}
 
+			if (string.IsNullOrEmpty(kind) || kind == "worker")
+			{
+				var q = _db.WorkerPayments.AsNoTracking().AsQueryable();
+				if (from.HasValue) q = q.Where(p => p.PaymentDate >= from.Value.Date);
+				if (to.HasValue) q = q.Where(p => p.PaymentDate <= to.Value.Date);
+				if (method.HasValue) q = q.Where(p => p.Payment == method.Value);
+				moves.AddRange((await q.Select(p => new { p.PaymentDate, WorkerName = p.Worker.Name, p.Notes, p.Payment, p.Amount }).ToListAsync())
+					.Select(p => new FinancialMove("دفعة عامل", p.PaymentDate, "", p.WorkerName, "", p.Notes ?? "", p.Payment, 0, p.Amount)));
+			}
+
 			return moves.OrderBy(m => m.Date).ThenBy(m => m.Kind).ToList();
 		}
 
@@ -194,7 +204,7 @@ namespace KitchenProject.Controllers
 				}
 				else
 				{
-					query = query.Where(p => p.ProjectName.Contains(validName) || p.Customer.Name.Contains(validName));
+					query = query.Where(p => p.ProjectNo.Contains(validName) || p.ProjectName.Contains(validName) || p.Customer.Name.Contains(validName));
 				}
 			}
 			if (status.HasValue) query = query.Where(p => p.Status == status.Value);
@@ -230,6 +240,7 @@ namespace KitchenProject.Controllers
 			}
 
 			ViewBag.Profit = await _profit.RowAsync(project.Id);
+			ViewBag.Wages = await _db.WorkerWages.AsNoTracking().Include(w => w.Worker).Where(w => w.ProjectId == project.Id).OrderBy(w => w.WageDate).ToListAsync();
 
 			// بنود البيع من آخر عرض سعر معتمد (أو آخر عرض إن لم يُعتمد بعد)
 			ViewBag.Quote = await _quote.Entity.Include(q => q.Items)

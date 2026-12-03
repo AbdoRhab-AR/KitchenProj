@@ -40,6 +40,16 @@ namespace KitchenProject.Models.Entities
 		[Column(TypeName = "decimal(18,2)")]
 		public decimal SalePrice { get; set; }
 
+		// التسعير بالمقاس: سعر البيع يغطي هذا المقاس الأساسي، وكل متر زيادة بسعر متر الزيادة
+		// مثال: أساسي 2.11 م بسعر 1500، والزبون يبي 2.30 م => 1500 + (0.19 × 1800) = 1842 (0 = الصنف لا يُسعّر بالمقاس)
+		[Range(0, 1000, ErrorMessage = "المقاس الأساسي غير صالح")]
+		[Column(TypeName = "decimal(18,2)")]
+		public decimal BaseLength { get; set; }
+
+		[Range(0, 100000000, ErrorMessage = "سعر متر الزيادة غير صالح")]
+		[Column(TypeName = "decimal(18,2)")]
+		public decimal ExtraMeterPrice { get; set; }
+
 		// حد إعادة الطلب: تنبيه عندما يقل الرصيد عنه
 		[Range(0, 100000000, ErrorMessage = "الحد الأدنى غير صالح")]
 		[Column(TypeName = "decimal(18,2)")]

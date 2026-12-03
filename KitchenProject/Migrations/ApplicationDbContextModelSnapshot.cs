@@ -297,12 +297,10 @@ namespace KitchenProject.Migrations
                         .HasDefaultValueSql("NEWID()");
 
                     b.Property<string>("Address")
-                        .IsRequired()
                         .HasMaxLength(250)
                         .HasColumnType("nvarchar(250)");
 
                     b.Property<string>("City")
-                        .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
@@ -327,7 +325,6 @@ namespace KitchenProject.Migrations
                         .HasColumnType("nvarchar(60)");
 
                     b.Property<string>("Notes")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Phone")
@@ -514,6 +511,9 @@ namespace KitchenProject.Migrations
                         .HasColumnType("uniqueidentifier")
                         .HasDefaultValueSql("NEWID()");
 
+                    b.Property<decimal>("BaseLength")
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<string>("Category")
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
@@ -525,6 +525,9 @@ namespace KitchenProject.Migrations
 
                     b.Property<DateTime>("Created")
                         .HasColumnType("datetime2");
+
+                    b.Property<decimal>("ExtraMeterPrice")
+                        .HasColumnType("decimal(18,2)");
 
                     b.Property<bool>("IsActive")
                         .HasColumnType("bit");
@@ -573,9 +576,11 @@ namespace KitchenProject.Migrations
                         new
                         {
                             Id = new Guid("f0000000-0000-4000-8000-000000000001"),
+                            BaseLength = 0m,
                             Category = "سوبر مات تركي MDF",
                             Code = "FG-0001",
                             Created = new DateTime(2026, 9, 5, 13, 1, 21, 0, DateTimeKind.Utc),
+                            ExtraMeterPrice = 0m,
                             IsActive = true,
                             ItemGroupId = new Guid("a1000000-0000-4000-8000-00000000000a"),
                             MinQuantity = 0m,
@@ -588,9 +593,11 @@ namespace KitchenProject.Migrations
                         new
                         {
                             Id = new Guid("f0000000-0000-4000-8000-000000000002"),
+                            BaseLength = 0m,
                             Category = "سوبر مات تركي MDF",
                             Code = "FG-0002",
                             Created = new DateTime(2026, 9, 5, 13, 1, 21, 0, DateTimeKind.Utc),
+                            ExtraMeterPrice = 0m,
                             IsActive = true,
                             ItemGroupId = new Guid("a1000000-0000-4000-8000-00000000000a"),
                             MinQuantity = 0m,
@@ -603,9 +610,11 @@ namespace KitchenProject.Migrations
                         new
                         {
                             Id = new Guid("f0000000-0000-4000-8000-000000000003"),
+                            BaseLength = 0m,
                             Category = "سوبر مات تركي MDF",
                             Code = "FG-0003",
                             Created = new DateTime(2026, 9, 5, 13, 1, 21, 0, DateTimeKind.Utc),
+                            ExtraMeterPrice = 0m,
                             IsActive = true,
                             ItemGroupId = new Guid("a1000000-0000-4000-8000-00000000000a"),
                             MinQuantity = 0m,
@@ -618,9 +627,11 @@ namespace KitchenProject.Migrations
                         new
                         {
                             Id = new Guid("f0000000-0000-4000-8000-000000000004"),
+                            BaseLength = 0m,
                             Category = "سوبر مات تركي MDF",
                             Code = "FG-0004",
                             Created = new DateTime(2026, 9, 5, 13, 1, 21, 0, DateTimeKind.Utc),
+                            ExtraMeterPrice = 0m,
                             IsActive = true,
                             ItemGroupId = new Guid("a1000000-0000-4000-8000-00000000000a"),
                             MinQuantity = 0m,
@@ -633,9 +644,11 @@ namespace KitchenProject.Migrations
                         new
                         {
                             Id = new Guid("f0000000-0000-4000-8000-000000000005"),
+                            BaseLength = 0m,
                             Category = "سوبر مات تركي MDF",
                             Code = "FG-0005",
                             Created = new DateTime(2026, 9, 5, 13, 1, 21, 0, DateTimeKind.Utc),
+                            ExtraMeterPrice = 0m,
                             IsActive = true,
                             ItemGroupId = new Guid("a1000000-0000-4000-8000-00000000000a"),
                             MinQuantity = 0m,
@@ -648,9 +661,11 @@ namespace KitchenProject.Migrations
                         new
                         {
                             Id = new Guid("f0000000-0000-4000-8000-000000000006"),
+                            BaseLength = 0m,
                             Category = "سوبر مات تركي MDF",
                             Code = "FG-0006",
                             Created = new DateTime(2026, 9, 5, 13, 1, 21, 0, DateTimeKind.Utc),
+                            ExtraMeterPrice = 0m,
                             IsActive = true,
                             ItemGroupId = new Guid("a1000000-0000-4000-8000-00000000000a"),
                             MinQuantity = 0m,
@@ -664,9 +679,11 @@ namespace KitchenProject.Migrations
                         new
                         {
                             Id = new Guid("f0000000-0000-4000-8000-000000000007"),
+                            BaseLength = 0m,
                             Category = "سوبر مات تركي MDF",
                             Code = "FG-0007",
                             Created = new DateTime(2026, 9, 5, 13, 1, 21, 0, DateTimeKind.Utc),
+                            ExtraMeterPrice = 0m,
                             IsActive = true,
                             ItemGroupId = new Guid("a1000000-0000-4000-8000-00000000000a"),
                             MinQuantity = 0m,
@@ -679,9 +696,11 @@ namespace KitchenProject.Migrations
                         new
                         {
                             Id = new Guid("f0000000-0000-4000-8000-000000000008"),
+                            BaseLength = 0m,
                             Category = "سوبر مات تركي MDF",
                             Code = "FG-0008",
                             Created = new DateTime(2026, 9, 5, 13, 1, 21, 0, DateTimeKind.Utc),
+                            ExtraMeterPrice = 0m,
                             IsActive = true,
                             ItemGroupId = new Guid("a1000000-0000-4000-8000-00000000000a"),
                             MinQuantity = 0m,
@@ -694,9 +713,11 @@ namespace KitchenProject.Migrations
                         new
                         {
                             Id = new Guid("f0000000-0000-4000-8000-000000000009"),
+                            BaseLength = 0m,
                             Category = "سوبر مات تركي MDF",
                             Code = "FG-0009",
                             Created = new DateTime(2026, 9, 5, 13, 1, 21, 0, DateTimeKind.Utc),
+                            ExtraMeterPrice = 0m,
                             IsActive = true,
                             ItemGroupId = new Guid("a1000000-0000-4000-8000-00000000000a"),
                             MinQuantity = 0m,
@@ -709,9 +730,11 @@ namespace KitchenProject.Migrations
                         new
                         {
                             Id = new Guid("f0000000-0000-4000-8000-000000000010"),
+                            BaseLength = 0m,
                             Category = "سوبر مات تركي MDF",
                             Code = "FG-0010",
                             Created = new DateTime(2026, 9, 5, 13, 1, 21, 0, DateTimeKind.Utc),
+                            ExtraMeterPrice = 0m,
                             IsActive = true,
                             ItemGroupId = new Guid("a1000000-0000-4000-8000-00000000000a"),
                             MinQuantity = 0m,
@@ -724,9 +747,11 @@ namespace KitchenProject.Migrations
                         new
                         {
                             Id = new Guid("f0000000-0000-4000-8000-000000000011"),
+                            BaseLength = 0m,
                             Category = "سوبر مات تركي MDF",
                             Code = "FG-0011",
                             Created = new DateTime(2026, 9, 5, 13, 1, 21, 0, DateTimeKind.Utc),
+                            ExtraMeterPrice = 0m,
                             IsActive = true,
                             ItemGroupId = new Guid("a1000000-0000-4000-8000-00000000000a"),
                             MinQuantity = 0m,
@@ -739,9 +764,11 @@ namespace KitchenProject.Migrations
                         new
                         {
                             Id = new Guid("f0000000-0000-4000-8000-000000000012"),
+                            BaseLength = 0m,
                             Category = "سوبر مات تركي MDF",
                             Code = "FG-0012",
                             Created = new DateTime(2026, 9, 5, 13, 1, 21, 0, DateTimeKind.Utc),
+                            ExtraMeterPrice = 0m,
                             IsActive = true,
                             ItemGroupId = new Guid("a1000000-0000-4000-8000-00000000000a"),
                             MinQuantity = 0m,
@@ -754,9 +781,11 @@ namespace KitchenProject.Migrations
                         new
                         {
                             Id = new Guid("f0000000-0000-4000-8000-000000000013"),
+                            BaseLength = 0m,
                             Category = "سوبر مات تركي MDF",
                             Code = "FG-0013",
                             Created = new DateTime(2026, 9, 5, 13, 1, 21, 0, DateTimeKind.Utc),
+                            ExtraMeterPrice = 0m,
                             IsActive = true,
                             ItemGroupId = new Guid("a1000000-0000-4000-8000-00000000000a"),
                             MinQuantity = 0m,
@@ -769,9 +798,11 @@ namespace KitchenProject.Migrations
                         new
                         {
                             Id = new Guid("f0000000-0000-4000-8000-000000000014"),
+                            BaseLength = 0m,
                             Category = "سوبر مات تركي MDF",
                             Code = "FG-0014",
                             Created = new DateTime(2026, 9, 5, 13, 1, 21, 0, DateTimeKind.Utc),
+                            ExtraMeterPrice = 0m,
                             IsActive = true,
                             ItemGroupId = new Guid("a1000000-0000-4000-8000-00000000000a"),
                             MinQuantity = 0m,
@@ -784,9 +815,11 @@ namespace KitchenProject.Migrations
                         new
                         {
                             Id = new Guid("f0000000-0000-4000-8000-000000000015"),
+                            BaseLength = 0m,
                             Category = "سوبر مات تركي MDF",
                             Code = "FG-0015",
                             Created = new DateTime(2026, 9, 5, 13, 1, 21, 0, DateTimeKind.Utc),
+                            ExtraMeterPrice = 0m,
                             IsActive = true,
                             ItemGroupId = new Guid("a1000000-0000-4000-8000-00000000000a"),
                             MinQuantity = 0m,
@@ -799,9 +832,11 @@ namespace KitchenProject.Migrations
                         new
                         {
                             Id = new Guid("f0000000-0000-4000-8000-000000000016"),
+                            BaseLength = 0m,
                             Category = "سوبر مات تركي MDF",
                             Code = "FG-0016",
                             Created = new DateTime(2026, 9, 5, 13, 1, 21, 0, DateTimeKind.Utc),
+                            ExtraMeterPrice = 0m,
                             IsActive = true,
                             ItemGroupId = new Guid("a1000000-0000-4000-8000-00000000000a"),
                             MinQuantity = 0m,
@@ -814,9 +849,11 @@ namespace KitchenProject.Migrations
                         new
                         {
                             Id = new Guid("f0000000-0000-4000-8000-000000000017"),
+                            BaseLength = 0m,
                             Category = "هاي غلوس تركي MDF",
                             Code = "FG-0017",
                             Created = new DateTime(2026, 9, 5, 13, 1, 21, 0, DateTimeKind.Utc),
+                            ExtraMeterPrice = 0m,
                             IsActive = true,
                             ItemGroupId = new Guid("a2000000-0000-4000-8000-000000000002"),
                             MinQuantity = 0m,
@@ -829,9 +866,11 @@ namespace KitchenProject.Migrations
                         new
                         {
                             Id = new Guid("f0000000-0000-4000-8000-000000000018"),
+                            BaseLength = 0m,
                             Category = "هاي غلوس تركي MDF",
                             Code = "FG-0018",
                             Created = new DateTime(2026, 9, 5, 13, 1, 21, 0, DateTimeKind.Utc),
+                            ExtraMeterPrice = 0m,
                             IsActive = true,
                             ItemGroupId = new Guid("a2000000-0000-4000-8000-000000000002"),
                             MinQuantity = 0m,
@@ -844,9 +883,11 @@ namespace KitchenProject.Migrations
                         new
                         {
                             Id = new Guid("f0000000-0000-4000-8000-000000000019"),
+                            BaseLength = 0m,
                             Category = "هاي غلوس تركي MDF",
                             Code = "FG-0019",
                             Created = new DateTime(2026, 9, 5, 13, 1, 21, 0, DateTimeKind.Utc),
+                            ExtraMeterPrice = 0m,
                             IsActive = true,
                             ItemGroupId = new Guid("a2000000-0000-4000-8000-000000000002"),
                             MinQuantity = 0m,
@@ -859,9 +900,11 @@ namespace KitchenProject.Migrations
                         new
                         {
                             Id = new Guid("f0000000-0000-4000-8000-000000000020"),
+                            BaseLength = 0m,
                             Category = "هاي غلوس تركي MDF",
                             Code = "FG-0020",
                             Created = new DateTime(2026, 9, 5, 13, 1, 21, 0, DateTimeKind.Utc),
+                            ExtraMeterPrice = 0m,
                             IsActive = true,
                             ItemGroupId = new Guid("a2000000-0000-4000-8000-000000000002"),
                             MinQuantity = 0m,
@@ -874,9 +917,11 @@ namespace KitchenProject.Migrations
                         new
                         {
                             Id = new Guid("f0000000-0000-4000-8000-000000000021"),
+                            BaseLength = 0m,
                             Category = "هاي غلوس تركي MDF",
                             Code = "FG-0021",
                             Created = new DateTime(2026, 9, 5, 13, 1, 21, 0, DateTimeKind.Utc),
+                            ExtraMeterPrice = 0m,
                             IsActive = true,
                             ItemGroupId = new Guid("a2000000-0000-4000-8000-000000000002"),
                             MinQuantity = 0m,
@@ -889,9 +934,11 @@ namespace KitchenProject.Migrations
                         new
                         {
                             Id = new Guid("f0000000-0000-4000-8000-000000000022"),
+                            BaseLength = 0m,
                             Category = "هاي غلوس تركي MDF",
                             Code = "FG-0022",
                             Created = new DateTime(2026, 9, 5, 13, 1, 21, 0, DateTimeKind.Utc),
+                            ExtraMeterPrice = 0m,
                             IsActive = true,
                             ItemGroupId = new Guid("a2000000-0000-4000-8000-000000000002"),
                             MinQuantity = 0m,
@@ -905,9 +952,11 @@ namespace KitchenProject.Migrations
                         new
                         {
                             Id = new Guid("f0000000-0000-4000-8000-000000000023"),
+                            BaseLength = 0m,
                             Category = "هاي غلوس تركي MDF",
                             Code = "FG-0023",
                             Created = new DateTime(2026, 9, 5, 13, 1, 21, 0, DateTimeKind.Utc),
+                            ExtraMeterPrice = 0m,
                             IsActive = true,
                             ItemGroupId = new Guid("a2000000-0000-4000-8000-000000000002"),
                             MinQuantity = 0m,
@@ -920,9 +969,11 @@ namespace KitchenProject.Migrations
                         new
                         {
                             Id = new Guid("f0000000-0000-4000-8000-000000000024"),
+                            BaseLength = 0m,
                             Category = "هاي غلوس تركي MDF",
                             Code = "FG-0024",
                             Created = new DateTime(2026, 9, 5, 13, 1, 21, 0, DateTimeKind.Utc),
+                            ExtraMeterPrice = 0m,
                             IsActive = true,
                             ItemGroupId = new Guid("a2000000-0000-4000-8000-000000000002"),
                             MinQuantity = 0m,
@@ -935,9 +986,11 @@ namespace KitchenProject.Migrations
                         new
                         {
                             Id = new Guid("f0000000-0000-4000-8000-000000000025"),
+                            BaseLength = 0m,
                             Category = "هاي غلوس تركي MDF",
                             Code = "FG-0025",
                             Created = new DateTime(2026, 9, 5, 13, 1, 21, 0, DateTimeKind.Utc),
+                            ExtraMeterPrice = 0m,
                             IsActive = true,
                             ItemGroupId = new Guid("a2000000-0000-4000-8000-000000000002"),
                             MinQuantity = 0m,
@@ -950,9 +1003,11 @@ namespace KitchenProject.Migrations
                         new
                         {
                             Id = new Guid("f0000000-0000-4000-8000-000000000026"),
+                            BaseLength = 0m,
                             Category = "هاي غلوس تركي MDF",
                             Code = "FG-0026",
                             Created = new DateTime(2026, 9, 5, 13, 1, 21, 0, DateTimeKind.Utc),
+                            ExtraMeterPrice = 0m,
                             IsActive = true,
                             ItemGroupId = new Guid("a2000000-0000-4000-8000-000000000002"),
                             MinQuantity = 0m,
@@ -965,9 +1020,11 @@ namespace KitchenProject.Migrations
                         new
                         {
                             Id = new Guid("f0000000-0000-4000-8000-000000000027"),
+                            BaseLength = 0m,
                             Category = "هاي غلوس تركي MDF",
                             Code = "FG-0027",
                             Created = new DateTime(2026, 9, 5, 13, 1, 21, 0, DateTimeKind.Utc),
+                            ExtraMeterPrice = 0m,
                             IsActive = true,
                             ItemGroupId = new Guid("a2000000-0000-4000-8000-000000000002"),
                             MinQuantity = 0m,
@@ -980,9 +1037,11 @@ namespace KitchenProject.Migrations
                         new
                         {
                             Id = new Guid("f0000000-0000-4000-8000-000000000028"),
+                            BaseLength = 0m,
                             Category = "هاي غلوس تركي MDF",
                             Code = "FG-0028",
                             Created = new DateTime(2026, 9, 5, 13, 1, 21, 0, DateTimeKind.Utc),
+                            ExtraMeterPrice = 0m,
                             IsActive = true,
                             ItemGroupId = new Guid("a2000000-0000-4000-8000-000000000002"),
                             MinQuantity = 0m,
@@ -995,9 +1054,11 @@ namespace KitchenProject.Migrations
                         new
                         {
                             Id = new Guid("f0000000-0000-4000-8000-000000000029"),
+                            BaseLength = 0m,
                             Category = "هاي غلوس تركي MDF",
                             Code = "FG-0029",
                             Created = new DateTime(2026, 9, 5, 13, 1, 21, 0, DateTimeKind.Utc),
+                            ExtraMeterPrice = 0m,
                             IsActive = true,
                             ItemGroupId = new Guid("a2000000-0000-4000-8000-000000000002"),
                             MinQuantity = 0m,
@@ -1010,9 +1071,11 @@ namespace KitchenProject.Migrations
                         new
                         {
                             Id = new Guid("f0000000-0000-4000-8000-000000000030"),
+                            BaseLength = 0m,
                             Category = "هاي غلوس تركي MDF",
                             Code = "FG-0030",
                             Created = new DateTime(2026, 9, 5, 13, 1, 21, 0, DateTimeKind.Utc),
+                            ExtraMeterPrice = 0m,
                             IsActive = true,
                             ItemGroupId = new Guid("a2000000-0000-4000-8000-000000000002"),
                             MinQuantity = 0m,
@@ -1025,9 +1088,11 @@ namespace KitchenProject.Migrations
                         new
                         {
                             Id = new Guid("f0000000-0000-4000-8000-000000000031"),
+                            BaseLength = 0m,
                             Category = "هاي غلوس تركي MDF",
                             Code = "FG-0031",
                             Created = new DateTime(2026, 9, 5, 13, 1, 21, 0, DateTimeKind.Utc),
+                            ExtraMeterPrice = 0m,
                             IsActive = true,
                             ItemGroupId = new Guid("a2000000-0000-4000-8000-000000000002"),
                             MinQuantity = 0m,
@@ -1040,9 +1105,11 @@ namespace KitchenProject.Migrations
                         new
                         {
                             Id = new Guid("f0000000-0000-4000-8000-000000000032"),
+                            BaseLength = 0m,
                             Category = "هاي غلوس تركي MDF",
                             Code = "FG-0032",
                             Created = new DateTime(2026, 9, 5, 13, 1, 21, 0, DateTimeKind.Utc),
+                            ExtraMeterPrice = 0m,
                             IsActive = true,
                             ItemGroupId = new Guid("a2000000-0000-4000-8000-000000000002"),
                             MinQuantity = 0m,
@@ -1055,9 +1122,11 @@ namespace KitchenProject.Migrations
                         new
                         {
                             Id = new Guid("f0000000-0000-4000-8000-000000000033"),
+                            BaseLength = 0m,
                             Category = "التلبيس والأرفف",
                             Code = "FG-0033",
                             Created = new DateTime(2026, 9, 5, 13, 1, 21, 0, DateTimeKind.Utc),
+                            ExtraMeterPrice = 0m,
                             IsActive = true,
                             ItemGroupId = new Guid("a3000000-0000-4000-8000-000000000003"),
                             MinQuantity = 0m,
@@ -1070,9 +1139,11 @@ namespace KitchenProject.Migrations
                         new
                         {
                             Id = new Guid("f0000000-0000-4000-8000-000000000034"),
+                            BaseLength = 0m,
                             Category = "التلبيس والأرفف",
                             Code = "FG-0034",
                             Created = new DateTime(2026, 9, 5, 13, 1, 21, 0, DateTimeKind.Utc),
+                            ExtraMeterPrice = 0m,
                             IsActive = true,
                             ItemGroupId = new Guid("a3000000-0000-4000-8000-000000000003"),
                             MinQuantity = 0m,
@@ -1085,9 +1156,11 @@ namespace KitchenProject.Migrations
                         new
                         {
                             Id = new Guid("f0000000-0000-4000-8000-000000000035"),
+                            BaseLength = 0m,
                             Category = "التلبيس والأرفف",
                             Code = "FG-0035",
                             Created = new DateTime(2026, 9, 5, 13, 1, 21, 0, DateTimeKind.Utc),
+                            ExtraMeterPrice = 0m,
                             IsActive = true,
                             ItemGroupId = new Guid("a3000000-0000-4000-8000-000000000003"),
                             MinQuantity = 0m,
@@ -1100,9 +1173,11 @@ namespace KitchenProject.Migrations
                         new
                         {
                             Id = new Guid("f0000000-0000-4000-8000-000000000036"),
+                            BaseLength = 0m,
                             Category = "التلبيس والأرفف",
                             Code = "FG-0036",
                             Created = new DateTime(2026, 9, 5, 13, 1, 21, 0, DateTimeKind.Utc),
+                            ExtraMeterPrice = 0m,
                             IsActive = true,
                             ItemGroupId = new Guid("a3000000-0000-4000-8000-000000000003"),
                             MinQuantity = 0m,
@@ -1115,9 +1190,11 @@ namespace KitchenProject.Migrations
                         new
                         {
                             Id = new Guid("f0000000-0000-4000-8000-000000000037"),
+                            BaseLength = 0m,
                             Category = "التلبيس والأرفف",
                             Code = "FG-0037",
                             Created = new DateTime(2026, 9, 5, 13, 1, 21, 0, DateTimeKind.Utc),
+                            ExtraMeterPrice = 0m,
                             IsActive = true,
                             ItemGroupId = new Guid("a3000000-0000-4000-8000-000000000003"),
                             MinQuantity = 0m,
@@ -1130,9 +1207,11 @@ namespace KitchenProject.Migrations
                         new
                         {
                             Id = new Guid("f0000000-0000-4000-8000-000000000038"),
+                            BaseLength = 0m,
                             Category = "التلبيس والأرفف",
                             Code = "FG-0038",
                             Created = new DateTime(2026, 9, 5, 13, 1, 21, 0, DateTimeKind.Utc),
+                            ExtraMeterPrice = 0m,
                             IsActive = true,
                             ItemGroupId = new Guid("a3000000-0000-4000-8000-000000000003"),
                             MinQuantity = 0m,
@@ -1145,9 +1224,11 @@ namespace KitchenProject.Migrations
                         new
                         {
                             Id = new Guid("f0000000-0000-4000-8000-000000000039"),
+                            BaseLength = 0m,
                             Category = "التلبيس والأرفف",
                             Code = "FG-0039",
                             Created = new DateTime(2026, 9, 5, 13, 1, 21, 0, DateTimeKind.Utc),
+                            ExtraMeterPrice = 0m,
                             IsActive = true,
                             ItemGroupId = new Guid("a3000000-0000-4000-8000-000000000003"),
                             MinQuantity = 0m,
@@ -1160,9 +1241,11 @@ namespace KitchenProject.Migrations
                         new
                         {
                             Id = new Guid("f0000000-0000-4000-8000-000000000040"),
+                            BaseLength = 0m,
                             Category = "التلبيس والأرفف",
                             Code = "FG-0040",
                             Created = new DateTime(2026, 9, 5, 13, 1, 21, 0, DateTimeKind.Utc),
+                            ExtraMeterPrice = 0m,
                             IsActive = true,
                             ItemGroupId = new Guid("a3000000-0000-4000-8000-000000000003"),
                             MinQuantity = 0m,
@@ -1175,9 +1258,11 @@ namespace KitchenProject.Migrations
                         new
                         {
                             Id = new Guid("f0000000-0000-4000-8000-000000000041"),
+                            BaseLength = 0m,
                             Category = "التلبيس والأرفف",
                             Code = "FG-0041",
                             Created = new DateTime(2026, 9, 5, 13, 1, 21, 0, DateTimeKind.Utc),
+                            ExtraMeterPrice = 0m,
                             IsActive = true,
                             ItemGroupId = new Guid("a3000000-0000-4000-8000-000000000003"),
                             MinQuantity = 0m,
@@ -1190,9 +1275,11 @@ namespace KitchenProject.Migrations
                         new
                         {
                             Id = new Guid("f0000000-0000-4000-8000-000000000042"),
+                            BaseLength = 0m,
                             Category = "التلبيس والأرفف",
                             Code = "FG-0042",
                             Created = new DateTime(2026, 9, 5, 13, 1, 21, 0, DateTimeKind.Utc),
+                            ExtraMeterPrice = 0m,
                             IsActive = true,
                             ItemGroupId = new Guid("a3000000-0000-4000-8000-000000000003"),
                             MinQuantity = 0m,
@@ -1205,9 +1292,11 @@ namespace KitchenProject.Migrations
                         new
                         {
                             Id = new Guid("f0000000-0000-4000-8000-000000000043"),
+                            BaseLength = 0m,
                             Category = "التلبيس والأرفف",
                             Code = "FG-0043",
                             Created = new DateTime(2026, 9, 5, 13, 1, 21, 0, DateTimeKind.Utc),
+                            ExtraMeterPrice = 0m,
                             IsActive = true,
                             ItemGroupId = new Guid("a3000000-0000-4000-8000-000000000003"),
                             MinQuantity = 0m,
@@ -1220,9 +1309,11 @@ namespace KitchenProject.Migrations
                         new
                         {
                             Id = new Guid("f0000000-0000-4000-8000-000000000044"),
+                            BaseLength = 0m,
                             Category = "التلبيس والأرفف",
                             Code = "FG-0044",
                             Created = new DateTime(2026, 9, 5, 13, 1, 21, 0, DateTimeKind.Utc),
+                            ExtraMeterPrice = 0m,
                             IsActive = true,
                             ItemGroupId = new Guid("a3000000-0000-4000-8000-000000000003"),
                             MinQuantity = 0m,
@@ -1235,9 +1326,11 @@ namespace KitchenProject.Migrations
                         new
                         {
                             Id = new Guid("f0000000-0000-4000-8000-000000000045"),
+                            BaseLength = 0m,
                             Category = "التلبيس والأرفف",
                             Code = "FG-0045",
                             Created = new DateTime(2026, 9, 5, 13, 1, 21, 0, DateTimeKind.Utc),
+                            ExtraMeterPrice = 0m,
                             IsActive = true,
                             ItemGroupId = new Guid("a3000000-0000-4000-8000-000000000003"),
                             MinQuantity = 0m,
@@ -1250,9 +1343,11 @@ namespace KitchenProject.Migrations
                         new
                         {
                             Id = new Guid("f0000000-0000-4000-8000-000000000046"),
+                            BaseLength = 0m,
                             Category = "التلبيس والأرفف",
                             Code = "FG-0046",
                             Created = new DateTime(2026, 9, 5, 13, 1, 21, 0, DateTimeKind.Utc),
+                            ExtraMeterPrice = 0m,
                             IsActive = true,
                             ItemGroupId = new Guid("a3000000-0000-4000-8000-000000000003"),
                             MinQuantity = 0m,
@@ -1265,9 +1360,11 @@ namespace KitchenProject.Migrations
                         new
                         {
                             Id = new Guid("f0000000-0000-4000-8000-000000000047"),
+                            BaseLength = 0m,
                             Category = "أدراج بلوم",
                             Code = "FG-0047",
                             Created = new DateTime(2026, 9, 5, 13, 1, 21, 0, DateTimeKind.Utc),
+                            ExtraMeterPrice = 0m,
                             IsActive = true,
                             ItemGroupId = new Guid("c1000000-0000-4000-8000-00000000000c"),
                             MinQuantity = 0m,
@@ -1280,9 +1377,11 @@ namespace KitchenProject.Migrations
                         new
                         {
                             Id = new Guid("f0000000-0000-4000-8000-000000000048"),
+                            BaseLength = 0m,
                             Category = "أدراج بلوم",
                             Code = "FG-0048",
                             Created = new DateTime(2026, 9, 5, 13, 1, 21, 0, DateTimeKind.Utc),
+                            ExtraMeterPrice = 0m,
                             IsActive = true,
                             ItemGroupId = new Guid("c1000000-0000-4000-8000-00000000000c"),
                             MinQuantity = 0m,
@@ -1295,9 +1394,11 @@ namespace KitchenProject.Migrations
                         new
                         {
                             Id = new Guid("f0000000-0000-4000-8000-000000000049"),
+                            BaseLength = 0m,
                             Category = "أدراج بلوم",
                             Code = "FG-0049",
                             Created = new DateTime(2026, 9, 5, 13, 1, 21, 0, DateTimeKind.Utc),
+                            ExtraMeterPrice = 0m,
                             IsActive = true,
                             ItemGroupId = new Guid("c1000000-0000-4000-8000-00000000000c"),
                             MinQuantity = 0m,
@@ -1310,9 +1411,11 @@ namespace KitchenProject.Migrations
                         new
                         {
                             Id = new Guid("f0000000-0000-4000-8000-000000000050"),
+                            BaseLength = 0m,
                             Category = "أدراج بلوم",
                             Code = "FG-0050",
                             Created = new DateTime(2026, 9, 5, 13, 1, 21, 0, DateTimeKind.Utc),
+                            ExtraMeterPrice = 0m,
                             IsActive = true,
                             ItemGroupId = new Guid("c1000000-0000-4000-8000-00000000000c"),
                             MinQuantity = 0m,
@@ -1325,9 +1428,11 @@ namespace KitchenProject.Migrations
                         new
                         {
                             Id = new Guid("f0000000-0000-4000-8000-000000000051"),
+                            BaseLength = 0m,
                             Category = "أدراج بلوم",
                             Code = "FG-0051",
                             Created = new DateTime(2026, 9, 5, 13, 1, 21, 0, DateTimeKind.Utc),
+                            ExtraMeterPrice = 0m,
                             IsActive = true,
                             ItemGroupId = new Guid("c1000000-0000-4000-8000-00000000000c"),
                             MinQuantity = 0m,
@@ -1340,9 +1445,11 @@ namespace KitchenProject.Migrations
                         new
                         {
                             Id = new Guid("f0000000-0000-4000-8000-000000000052"),
+                            BaseLength = 0m,
                             Category = "أدراج بلوم",
                             Code = "FG-0052",
                             Created = new DateTime(2026, 9, 5, 13, 1, 21, 0, DateTimeKind.Utc),
+                            ExtraMeterPrice = 0m,
                             IsActive = true,
                             ItemGroupId = new Guid("c1000000-0000-4000-8000-00000000000c"),
                             MinQuantity = 0m,
@@ -1355,9 +1462,11 @@ namespace KitchenProject.Migrations
                         new
                         {
                             Id = new Guid("f0000000-0000-4000-8000-000000000053"),
+                            BaseLength = 0m,
                             Category = "أدراج بلوم",
                             Code = "FG-0053",
                             Created = new DateTime(2026, 9, 5, 13, 1, 21, 0, DateTimeKind.Utc),
+                            ExtraMeterPrice = 0m,
                             IsActive = true,
                             ItemGroupId = new Guid("c1000000-0000-4000-8000-00000000000c"),
                             MinQuantity = 0m,
@@ -1370,9 +1479,11 @@ namespace KitchenProject.Migrations
                         new
                         {
                             Id = new Guid("f0000000-0000-4000-8000-000000000054"),
+                            BaseLength = 0m,
                             Category = "أدراج بلوم",
                             Code = "FG-0054",
                             Created = new DateTime(2026, 9, 5, 13, 1, 21, 0, DateTimeKind.Utc),
+                            ExtraMeterPrice = 0m,
                             IsActive = true,
                             ItemGroupId = new Guid("c1000000-0000-4000-8000-00000000000c"),
                             MinQuantity = 0m,
@@ -1385,9 +1496,11 @@ namespace KitchenProject.Migrations
                         new
                         {
                             Id = new Guid("f0000000-0000-4000-8000-000000000055"),
+                            BaseLength = 0m,
                             Category = "أدراج بلوم",
                             Code = "FG-0055",
                             Created = new DateTime(2026, 9, 5, 13, 1, 21, 0, DateTimeKind.Utc),
+                            ExtraMeterPrice = 0m,
                             IsActive = true,
                             ItemGroupId = new Guid("c1000000-0000-4000-8000-00000000000c"),
                             MinQuantity = 0m,
@@ -1401,9 +1514,11 @@ namespace KitchenProject.Migrations
                         new
                         {
                             Id = new Guid("f0000000-0000-4000-8000-000000000056"),
+                            BaseLength = 0m,
                             Category = "أدراج بلوم",
                             Code = "FG-0056",
                             Created = new DateTime(2026, 9, 5, 13, 1, 21, 0, DateTimeKind.Utc),
+                            ExtraMeterPrice = 0m,
                             IsActive = true,
                             ItemGroupId = new Guid("c1000000-0000-4000-8000-00000000000c"),
                             MinQuantity = 0m,
@@ -1416,9 +1531,11 @@ namespace KitchenProject.Migrations
                         new
                         {
                             Id = new Guid("f0000000-0000-4000-8000-000000000057"),
+                            BaseLength = 0m,
                             Category = "أدراج بلوم",
                             Code = "FG-0057",
                             Created = new DateTime(2026, 9, 5, 13, 1, 21, 0, DateTimeKind.Utc),
+                            ExtraMeterPrice = 0m,
                             IsActive = true,
                             ItemGroupId = new Guid("c1000000-0000-4000-8000-00000000000c"),
                             MinQuantity = 0m,
@@ -1431,9 +1548,11 @@ namespace KitchenProject.Migrations
                         new
                         {
                             Id = new Guid("f0000000-0000-4000-8000-000000000058"),
+                            BaseLength = 0m,
                             Category = "أدراج بلوم",
                             Code = "FG-0058",
                             Created = new DateTime(2026, 9, 5, 13, 1, 21, 0, DateTimeKind.Utc),
+                            ExtraMeterPrice = 0m,
                             IsActive = true,
                             ItemGroupId = new Guid("c1000000-0000-4000-8000-00000000000c"),
                             MinQuantity = 0m,
@@ -1446,9 +1565,11 @@ namespace KitchenProject.Migrations
                         new
                         {
                             Id = new Guid("f0000000-0000-4000-8000-000000000059"),
+                            BaseLength = 0m,
                             Category = "أدراج بلوم",
                             Code = "FG-0059",
                             Created = new DateTime(2026, 9, 5, 13, 1, 21, 0, DateTimeKind.Utc),
+                            ExtraMeterPrice = 0m,
                             IsActive = true,
                             ItemGroupId = new Guid("c1000000-0000-4000-8000-00000000000c"),
                             MinQuantity = 0m,
@@ -1461,9 +1582,11 @@ namespace KitchenProject.Migrations
                         new
                         {
                             Id = new Guid("f0000000-0000-4000-8000-000000000060"),
+                            BaseLength = 0m,
                             Category = "أدراج بلوم",
                             Code = "FG-0060",
                             Created = new DateTime(2026, 9, 5, 13, 1, 21, 0, DateTimeKind.Utc),
+                            ExtraMeterPrice = 0m,
                             IsActive = true,
                             ItemGroupId = new Guid("c1000000-0000-4000-8000-00000000000c"),
                             MinQuantity = 0m,
@@ -1476,9 +1599,11 @@ namespace KitchenProject.Migrations
                         new
                         {
                             Id = new Guid("f0000000-0000-4000-8000-000000000061"),
+                            BaseLength = 0m,
                             Category = "أدراج بلوم",
                             Code = "FG-0061",
                             Created = new DateTime(2026, 9, 5, 13, 1, 21, 0, DateTimeKind.Utc),
+                            ExtraMeterPrice = 0m,
                             IsActive = true,
                             ItemGroupId = new Guid("c1000000-0000-4000-8000-00000000000c"),
                             MinQuantity = 0m,
@@ -1491,9 +1616,11 @@ namespace KitchenProject.Migrations
                         new
                         {
                             Id = new Guid("f0000000-0000-4000-8000-000000000062"),
+                            BaseLength = 0m,
                             Category = "أدراج بلوم",
                             Code = "FG-0062",
                             Created = new DateTime(2026, 9, 5, 13, 1, 21, 0, DateTimeKind.Utc),
+                            ExtraMeterPrice = 0m,
                             IsActive = true,
                             ItemGroupId = new Guid("c1000000-0000-4000-8000-00000000000c"),
                             MinQuantity = 0m,
@@ -1506,9 +1633,11 @@ namespace KitchenProject.Migrations
                         new
                         {
                             Id = new Guid("f0000000-0000-4000-8000-000000000063"),
+                            BaseLength = 0m,
                             Category = "أدراج بلوم",
                             Code = "FG-0063",
                             Created = new DateTime(2026, 9, 5, 13, 1, 21, 0, DateTimeKind.Utc),
+                            ExtraMeterPrice = 0m,
                             IsActive = true,
                             ItemGroupId = new Guid("c1000000-0000-4000-8000-00000000000c"),
                             MinQuantity = 0m,
@@ -1521,9 +1650,11 @@ namespace KitchenProject.Migrations
                         new
                         {
                             Id = new Guid("f0000000-0000-4000-8000-000000000064"),
+                            BaseLength = 0m,
                             Category = "أدراج بلوم",
                             Code = "FG-0064",
                             Created = new DateTime(2026, 9, 5, 13, 1, 21, 0, DateTimeKind.Utc),
+                            ExtraMeterPrice = 0m,
                             IsActive = true,
                             ItemGroupId = new Guid("c1000000-0000-4000-8000-00000000000c"),
                             MinQuantity = 0m,
@@ -1536,9 +1667,11 @@ namespace KitchenProject.Migrations
                         new
                         {
                             Id = new Guid("f0000000-0000-4000-8000-000000000065"),
+                            BaseLength = 0m,
                             Category = "أدراج بلوم",
                             Code = "FG-0065",
                             Created = new DateTime(2026, 9, 5, 13, 1, 21, 0, DateTimeKind.Utc),
+                            ExtraMeterPrice = 0m,
                             IsActive = true,
                             ItemGroupId = new Guid("c1000000-0000-4000-8000-00000000000c"),
                             MinQuantity = 0m,
@@ -1551,9 +1684,11 @@ namespace KitchenProject.Migrations
                         new
                         {
                             Id = new Guid("f0000000-0000-4000-8000-000000000066"),
+                            BaseLength = 0m,
                             Category = "أدراج بلوم",
                             Code = "FG-0066",
                             Created = new DateTime(2026, 9, 5, 13, 1, 21, 0, DateTimeKind.Utc),
+                            ExtraMeterPrice = 0m,
                             IsActive = true,
                             ItemGroupId = new Guid("c1000000-0000-4000-8000-00000000000c"),
                             MinQuantity = 0m,
@@ -1566,9 +1701,11 @@ namespace KitchenProject.Migrations
                         new
                         {
                             Id = new Guid("f0000000-0000-4000-8000-000000000067"),
+                            BaseLength = 0m,
                             Category = "أدراج بلوم",
                             Code = "FG-0067",
                             Created = new DateTime(2026, 9, 5, 13, 1, 21, 0, DateTimeKind.Utc),
+                            ExtraMeterPrice = 0m,
                             IsActive = true,
                             ItemGroupId = new Guid("c1000000-0000-4000-8000-00000000000c"),
                             MinQuantity = 0m,
@@ -1581,9 +1718,11 @@ namespace KitchenProject.Migrations
                         new
                         {
                             Id = new Guid("f0000000-0000-4000-8000-000000000068"),
+                            BaseLength = 0m,
                             Category = "أدراج بلوم",
                             Code = "FG-0068",
                             Created = new DateTime(2026, 9, 5, 13, 1, 21, 0, DateTimeKind.Utc),
+                            ExtraMeterPrice = 0m,
                             IsActive = true,
                             ItemGroupId = new Guid("c1000000-0000-4000-8000-00000000000c"),
                             MinQuantity = 0m,
@@ -1596,9 +1735,11 @@ namespace KitchenProject.Migrations
                         new
                         {
                             Id = new Guid("f0000000-0000-4000-8000-000000000069"),
+                            BaseLength = 0m,
                             Category = "أدراج بلوم",
                             Code = "FG-0069",
                             Created = new DateTime(2026, 9, 5, 13, 1, 21, 0, DateTimeKind.Utc),
+                            ExtraMeterPrice = 0m,
                             IsActive = true,
                             ItemGroupId = new Guid("c1000000-0000-4000-8000-00000000000c"),
                             MinQuantity = 0m,
@@ -1611,9 +1752,11 @@ namespace KitchenProject.Migrations
                         new
                         {
                             Id = new Guid("f0000000-0000-4000-8000-000000000070"),
+                            BaseLength = 0m,
                             Category = "أدراج بلوم",
                             Code = "FG-0070",
                             Created = new DateTime(2026, 9, 5, 13, 1, 21, 0, DateTimeKind.Utc),
+                            ExtraMeterPrice = 0m,
                             IsActive = true,
                             ItemGroupId = new Guid("c1000000-0000-4000-8000-00000000000c"),
                             MinQuantity = 0m,
@@ -1626,9 +1769,11 @@ namespace KitchenProject.Migrations
                         new
                         {
                             Id = new Guid("f0000000-0000-4000-8000-000000000071"),
+                            BaseLength = 0m,
                             Category = "أدراج بلوم",
                             Code = "FG-0071",
                             Created = new DateTime(2026, 9, 5, 13, 1, 21, 0, DateTimeKind.Utc),
+                            ExtraMeterPrice = 0m,
                             IsActive = true,
                             ItemGroupId = new Guid("c1000000-0000-4000-8000-00000000000c"),
                             MinQuantity = 0m,
@@ -1641,9 +1786,11 @@ namespace KitchenProject.Migrations
                         new
                         {
                             Id = new Guid("f0000000-0000-4000-8000-000000000072"),
+                            BaseLength = 0m,
                             Category = "أدراج بلوم",
                             Code = "FG-0072",
                             Created = new DateTime(2026, 9, 5, 13, 1, 21, 0, DateTimeKind.Utc),
+                            ExtraMeterPrice = 0m,
                             IsActive = true,
                             ItemGroupId = new Guid("c1000000-0000-4000-8000-00000000000c"),
                             MinQuantity = 0m,
@@ -1656,9 +1803,11 @@ namespace KitchenProject.Migrations
                         new
                         {
                             Id = new Guid("f0000000-0000-4000-8000-000000000073"),
+                            BaseLength = 0m,
                             Category = "أدراج بلوم",
                             Code = "FG-0073",
                             Created = new DateTime(2026, 9, 5, 13, 1, 21, 0, DateTimeKind.Utc),
+                            ExtraMeterPrice = 0m,
                             IsActive = true,
                             ItemGroupId = new Guid("c1000000-0000-4000-8000-00000000000c"),
                             MinQuantity = 0m,
@@ -1671,9 +1820,11 @@ namespace KitchenProject.Migrations
                         new
                         {
                             Id = new Guid("f0000000-0000-4000-8000-000000000074"),
+                            BaseLength = 0m,
                             Category = "أدراج بلوم",
                             Code = "FG-0074",
                             Created = new DateTime(2026, 9, 5, 13, 1, 21, 0, DateTimeKind.Utc),
+                            ExtraMeterPrice = 0m,
                             IsActive = true,
                             ItemGroupId = new Guid("c1000000-0000-4000-8000-00000000000c"),
                             MinQuantity = 0m,
@@ -1686,9 +1837,11 @@ namespace KitchenProject.Migrations
                         new
                         {
                             Id = new Guid("f0000000-0000-4000-8000-000000000075"),
+                            BaseLength = 0m,
                             Category = "أدراج بلوم",
                             Code = "FG-0075",
                             Created = new DateTime(2026, 9, 5, 13, 1, 21, 0, DateTimeKind.Utc),
+                            ExtraMeterPrice = 0m,
                             IsActive = true,
                             ItemGroupId = new Guid("c1000000-0000-4000-8000-00000000000c"),
                             MinQuantity = 0m,
@@ -1701,9 +1854,11 @@ namespace KitchenProject.Migrations
                         new
                         {
                             Id = new Guid("f0000000-0000-4000-8000-000000000076"),
+                            BaseLength = 0m,
                             Category = "أدراج بلوم",
                             Code = "FG-0076",
                             Created = new DateTime(2026, 9, 5, 13, 1, 21, 0, DateTimeKind.Utc),
+                            ExtraMeterPrice = 0m,
                             IsActive = true,
                             ItemGroupId = new Guid("c1000000-0000-4000-8000-00000000000c"),
                             MinQuantity = 0m,
@@ -1716,9 +1871,11 @@ namespace KitchenProject.Migrations
                         new
                         {
                             Id = new Guid("f0000000-0000-4000-8000-000000000077"),
+                            BaseLength = 0m,
                             Category = "أدراج بلوم",
                             Code = "FG-0077",
                             Created = new DateTime(2026, 9, 5, 13, 1, 21, 0, DateTimeKind.Utc),
+                            ExtraMeterPrice = 0m,
                             IsActive = true,
                             ItemGroupId = new Guid("c1000000-0000-4000-8000-00000000000c"),
                             MinQuantity = 0m,
@@ -1731,9 +1888,11 @@ namespace KitchenProject.Migrations
                         new
                         {
                             Id = new Guid("f0000000-0000-4000-8000-000000000078"),
+                            BaseLength = 0m,
                             Category = "أدراج بلوم",
                             Code = "FG-0078",
                             Created = new DateTime(2026, 9, 5, 13, 1, 21, 0, DateTimeKind.Utc),
+                            ExtraMeterPrice = 0m,
                             IsActive = true,
                             ItemGroupId = new Guid("c1000000-0000-4000-8000-00000000000c"),
                             MinQuantity = 0m,
@@ -1746,9 +1905,11 @@ namespace KitchenProject.Migrations
                         new
                         {
                             Id = new Guid("f0000000-0000-4000-8000-000000000079"),
+                            BaseLength = 0m,
                             Category = "أدراج بلوم",
                             Code = "FG-0079",
                             Created = new DateTime(2026, 9, 5, 13, 1, 21, 0, DateTimeKind.Utc),
+                            ExtraMeterPrice = 0m,
                             IsActive = true,
                             ItemGroupId = new Guid("c1000000-0000-4000-8000-00000000000c"),
                             MinQuantity = 0m,
@@ -1761,9 +1922,11 @@ namespace KitchenProject.Migrations
                         new
                         {
                             Id = new Guid("f0000000-0000-4000-8000-000000000080"),
+                            BaseLength = 0m,
                             Category = "أدراج بلوم",
                             Code = "FG-0080",
                             Created = new DateTime(2026, 9, 5, 13, 1, 21, 0, DateTimeKind.Utc),
+                            ExtraMeterPrice = 0m,
                             IsActive = true,
                             ItemGroupId = new Guid("c1000000-0000-4000-8000-00000000000c"),
                             MinQuantity = 0m,
@@ -1776,9 +1939,11 @@ namespace KitchenProject.Migrations
                         new
                         {
                             Id = new Guid("f0000000-0000-4000-8000-000000000081"),
+                            BaseLength = 0m,
                             Category = "أدراج بلوم",
                             Code = "FG-0081",
                             Created = new DateTime(2026, 9, 5, 13, 1, 21, 0, DateTimeKind.Utc),
+                            ExtraMeterPrice = 0m,
                             IsActive = true,
                             ItemGroupId = new Guid("c1000000-0000-4000-8000-00000000000c"),
                             MinQuantity = 0m,
@@ -1791,9 +1956,11 @@ namespace KitchenProject.Migrations
                         new
                         {
                             Id = new Guid("f0000000-0000-4000-8000-000000000082"),
+                            BaseLength = 0m,
                             Category = "أدراج بلوم",
                             Code = "FG-0082",
                             Created = new DateTime(2026, 9, 5, 13, 1, 21, 0, DateTimeKind.Utc),
+                            ExtraMeterPrice = 0m,
                             IsActive = true,
                             ItemGroupId = new Guid("c1000000-0000-4000-8000-00000000000c"),
                             MinQuantity = 0m,
@@ -1806,9 +1973,11 @@ namespace KitchenProject.Migrations
                         new
                         {
                             Id = new Guid("f0000000-0000-4000-8000-000000000083"),
+                            BaseLength = 0m,
                             Category = "أدراج بلوم",
                             Code = "FG-0083",
                             Created = new DateTime(2026, 9, 5, 13, 1, 21, 0, DateTimeKind.Utc),
+                            ExtraMeterPrice = 0m,
                             IsActive = true,
                             ItemGroupId = new Guid("c1000000-0000-4000-8000-00000000000c"),
                             MinQuantity = 0m,
@@ -1821,9 +1990,11 @@ namespace KitchenProject.Migrations
                         new
                         {
                             Id = new Guid("f0000000-0000-4000-8000-000000000084"),
+                            BaseLength = 0m,
                             Category = "أدراج بلوم",
                             Code = "FG-0084",
                             Created = new DateTime(2026, 9, 5, 13, 1, 21, 0, DateTimeKind.Utc),
+                            ExtraMeterPrice = 0m,
                             IsActive = true,
                             ItemGroupId = new Guid("c1000000-0000-4000-8000-00000000000c"),
                             MinQuantity = 0m,
@@ -1836,9 +2007,11 @@ namespace KitchenProject.Migrations
                         new
                         {
                             Id = new Guid("f0000000-0000-4000-8000-000000000085"),
+                            BaseLength = 0m,
                             Category = "أدراج بلوم",
                             Code = "FG-0085",
                             Created = new DateTime(2026, 9, 5, 13, 1, 21, 0, DateTimeKind.Utc),
+                            ExtraMeterPrice = 0m,
                             IsActive = true,
                             ItemGroupId = new Guid("c1000000-0000-4000-8000-00000000000c"),
                             MinQuantity = 0m,
@@ -1851,9 +2024,11 @@ namespace KitchenProject.Migrations
                         new
                         {
                             Id = new Guid("f0000000-0000-4000-8000-000000000086"),
+                            BaseLength = 0m,
                             Category = "أفانتوس بلوم",
                             Code = "FG-0086",
                             Created = new DateTime(2026, 9, 5, 13, 1, 21, 0, DateTimeKind.Utc),
+                            ExtraMeterPrice = 0m,
                             IsActive = true,
                             ItemGroupId = new Guid("c2000000-0000-4000-8000-000000000002"),
                             MinQuantity = 0m,
@@ -1866,9 +2041,11 @@ namespace KitchenProject.Migrations
                         new
                         {
                             Id = new Guid("f0000000-0000-4000-8000-000000000087"),
+                            BaseLength = 0m,
                             Category = "أفانتوس بلوم",
                             Code = "FG-0087",
                             Created = new DateTime(2026, 9, 5, 13, 1, 21, 0, DateTimeKind.Utc),
+                            ExtraMeterPrice = 0m,
                             IsActive = true,
                             ItemGroupId = new Guid("c2000000-0000-4000-8000-000000000002"),
                             MinQuantity = 0m,
@@ -1881,9 +2058,11 @@ namespace KitchenProject.Migrations
                         new
                         {
                             Id = new Guid("f0000000-0000-4000-8000-000000000088"),
+                            BaseLength = 0m,
                             Category = "أفانتوس بلوم",
                             Code = "FG-0088",
                             Created = new DateTime(2026, 9, 5, 13, 1, 21, 0, DateTimeKind.Utc),
+                            ExtraMeterPrice = 0m,
                             IsActive = true,
                             ItemGroupId = new Guid("c2000000-0000-4000-8000-000000000002"),
                             MinQuantity = 0m,
@@ -1896,9 +2075,11 @@ namespace KitchenProject.Migrations
                         new
                         {
                             Id = new Guid("f0000000-0000-4000-8000-000000000089"),
+                            BaseLength = 0m,
                             Category = "أفانتوس بلوم",
                             Code = "FG-0089",
                             Created = new DateTime(2026, 9, 5, 13, 1, 21, 0, DateTimeKind.Utc),
+                            ExtraMeterPrice = 0m,
                             IsActive = true,
                             ItemGroupId = new Guid("c2000000-0000-4000-8000-000000000002"),
                             MinQuantity = 0m,
@@ -1911,9 +2092,11 @@ namespace KitchenProject.Migrations
                         new
                         {
                             Id = new Guid("f0000000-0000-4000-8000-000000000090"),
+                            BaseLength = 0m,
                             Category = "أفانتوس بلوم",
                             Code = "FG-0090",
                             Created = new DateTime(2026, 9, 5, 13, 1, 21, 0, DateTimeKind.Utc),
+                            ExtraMeterPrice = 0m,
                             IsActive = true,
                             ItemGroupId = new Guid("c2000000-0000-4000-8000-000000000002"),
                             MinQuantity = 0m,
@@ -1926,9 +2109,11 @@ namespace KitchenProject.Migrations
                         new
                         {
                             Id = new Guid("f0000000-0000-4000-8000-000000000091"),
+                            BaseLength = 0m,
                             Category = "أفانتوس بلوم",
                             Code = "FG-0091",
                             Created = new DateTime(2026, 9, 5, 13, 1, 21, 0, DateTimeKind.Utc),
+                            ExtraMeterPrice = 0m,
                             IsActive = true,
                             ItemGroupId = new Guid("c2000000-0000-4000-8000-000000000002"),
                             MinQuantity = 0m,
@@ -1941,9 +2126,11 @@ namespace KitchenProject.Migrations
                         new
                         {
                             Id = new Guid("f0000000-0000-4000-8000-000000000092"),
+                            BaseLength = 0m,
                             Category = "أفانتوس بلوم",
                             Code = "FG-0092",
                             Created = new DateTime(2026, 9, 5, 13, 1, 21, 0, DateTimeKind.Utc),
+                            ExtraMeterPrice = 0m,
                             IsActive = true,
                             ItemGroupId = new Guid("c2000000-0000-4000-8000-000000000002"),
                             MinQuantity = 0m,
@@ -1956,9 +2143,11 @@ namespace KitchenProject.Migrations
                         new
                         {
                             Id = new Guid("f0000000-0000-4000-8000-000000000093"),
+                            BaseLength = 0m,
                             Category = "أفانتوس بلوم",
                             Code = "FG-0093",
                             Created = new DateTime(2026, 9, 5, 13, 1, 21, 0, DateTimeKind.Utc),
+                            ExtraMeterPrice = 0m,
                             IsActive = true,
                             ItemGroupId = new Guid("c2000000-0000-4000-8000-000000000002"),
                             MinQuantity = 0m,
@@ -1971,9 +2160,11 @@ namespace KitchenProject.Migrations
                         new
                         {
                             Id = new Guid("f0000000-0000-4000-8000-000000000094"),
+                            BaseLength = 0m,
                             Category = "أفانتوس بلوم",
                             Code = "FG-0094",
                             Created = new DateTime(2026, 9, 5, 13, 1, 21, 0, DateTimeKind.Utc),
+                            ExtraMeterPrice = 0m,
                             IsActive = true,
                             ItemGroupId = new Guid("c2000000-0000-4000-8000-000000000002"),
                             MinQuantity = 0m,
@@ -1986,9 +2177,11 @@ namespace KitchenProject.Migrations
                         new
                         {
                             Id = new Guid("f0000000-0000-4000-8000-000000000095"),
+                            BaseLength = 0m,
                             Category = "أفانتوس بلوم",
                             Code = "FG-0095",
                             Created = new DateTime(2026, 9, 5, 13, 1, 21, 0, DateTimeKind.Utc),
+                            ExtraMeterPrice = 0m,
                             IsActive = true,
                             ItemGroupId = new Guid("c2000000-0000-4000-8000-000000000002"),
                             MinQuantity = 0m,
@@ -2001,9 +2194,11 @@ namespace KitchenProject.Migrations
                         new
                         {
                             Id = new Guid("f0000000-0000-4000-8000-000000000096"),
+                            BaseLength = 0m,
                             Category = "أفانتوس بلوم",
                             Code = "FG-0096",
                             Created = new DateTime(2026, 9, 5, 13, 1, 21, 0, DateTimeKind.Utc),
+                            ExtraMeterPrice = 0m,
                             IsActive = true,
                             ItemGroupId = new Guid("c2000000-0000-4000-8000-000000000002"),
                             MinQuantity = 0m,
@@ -2016,9 +2211,11 @@ namespace KitchenProject.Migrations
                         new
                         {
                             Id = new Guid("f0000000-0000-4000-8000-000000000097"),
+                            BaseLength = 0m,
                             Category = "أفانتوس بلوم",
                             Code = "FG-0097",
                             Created = new DateTime(2026, 9, 5, 13, 1, 21, 0, DateTimeKind.Utc),
+                            ExtraMeterPrice = 0m,
                             IsActive = true,
                             ItemGroupId = new Guid("c2000000-0000-4000-8000-000000000002"),
                             MinQuantity = 0m,
@@ -2031,9 +2228,11 @@ namespace KitchenProject.Migrations
                         new
                         {
                             Id = new Guid("f0000000-0000-4000-8000-000000000098"),
+                            BaseLength = 0m,
                             Category = "أفانتوس بلوم",
                             Code = "FG-0098",
                             Created = new DateTime(2026, 9, 5, 13, 1, 21, 0, DateTimeKind.Utc),
+                            ExtraMeterPrice = 0m,
                             IsActive = true,
                             ItemGroupId = new Guid("c2000000-0000-4000-8000-000000000002"),
                             MinQuantity = 0m,
@@ -2046,9 +2245,11 @@ namespace KitchenProject.Migrations
                         new
                         {
                             Id = new Guid("f0000000-0000-4000-8000-000000000099"),
+                            BaseLength = 0m,
                             Category = "أفانتوس بلوم",
                             Code = "FG-0099",
                             Created = new DateTime(2026, 9, 5, 13, 1, 21, 0, DateTimeKind.Utc),
+                            ExtraMeterPrice = 0m,
                             IsActive = true,
                             ItemGroupId = new Guid("c2000000-0000-4000-8000-000000000002"),
                             MinQuantity = 0m,
@@ -2061,9 +2262,11 @@ namespace KitchenProject.Migrations
                         new
                         {
                             Id = new Guid("f0000000-0000-4000-8000-000000000100"),
+                            BaseLength = 0m,
                             Category = "أفانتوس بلوم",
                             Code = "FG-0100",
                             Created = new DateTime(2026, 9, 5, 13, 1, 21, 0, DateTimeKind.Utc),
+                            ExtraMeterPrice = 0m,
                             IsActive = true,
                             ItemGroupId = new Guid("c2000000-0000-4000-8000-000000000002"),
                             MinQuantity = 0m,
@@ -2076,9 +2279,11 @@ namespace KitchenProject.Migrations
                         new
                         {
                             Id = new Guid("f0000000-0000-4000-8000-000000000101"),
+                            BaseLength = 0m,
                             Category = "أفانتوس بلوم",
                             Code = "FG-0101",
                             Created = new DateTime(2026, 9, 5, 13, 1, 21, 0, DateTimeKind.Utc),
+                            ExtraMeterPrice = 0m,
                             IsActive = true,
                             ItemGroupId = new Guid("c2000000-0000-4000-8000-000000000002"),
                             MinQuantity = 0m,
@@ -2091,9 +2296,11 @@ namespace KitchenProject.Migrations
                         new
                         {
                             Id = new Guid("f0000000-0000-4000-8000-000000000102"),
+                            BaseLength = 0m,
                             Category = "أفانتوس بلوم",
                             Code = "FG-0102",
                             Created = new DateTime(2026, 9, 5, 13, 1, 21, 0, DateTimeKind.Utc),
+                            ExtraMeterPrice = 0m,
                             IsActive = true,
                             ItemGroupId = new Guid("c2000000-0000-4000-8000-000000000002"),
                             MinQuantity = 0m,
@@ -2106,9 +2313,11 @@ namespace KitchenProject.Migrations
                         new
                         {
                             Id = new Guid("f0000000-0000-4000-8000-000000000103"),
+                            BaseLength = 0m,
                             Category = "أفانتوس بلوم",
                             Code = "FG-0103",
                             Created = new DateTime(2026, 9, 5, 13, 1, 21, 0, DateTimeKind.Utc),
+                            ExtraMeterPrice = 0m,
                             IsActive = true,
                             ItemGroupId = new Guid("c2000000-0000-4000-8000-000000000002"),
                             MinQuantity = 0m,
@@ -2121,9 +2330,11 @@ namespace KitchenProject.Migrations
                         new
                         {
                             Id = new Guid("f0000000-0000-4000-8000-000000000104"),
+                            BaseLength = 0m,
                             Category = "أفانتوس بلوم",
                             Code = "FG-0104",
                             Created = new DateTime(2026, 9, 5, 13, 1, 21, 0, DateTimeKind.Utc),
+                            ExtraMeterPrice = 0m,
                             IsActive = true,
                             ItemGroupId = new Guid("c2000000-0000-4000-8000-000000000002"),
                             MinQuantity = 0m,
@@ -2136,9 +2347,11 @@ namespace KitchenProject.Migrations
                         new
                         {
                             Id = new Guid("f0000000-0000-4000-8000-000000000105"),
+                            BaseLength = 0m,
                             Category = "أفانتوس بلوم",
                             Code = "FG-0105",
                             Created = new DateTime(2026, 9, 5, 13, 1, 21, 0, DateTimeKind.Utc),
+                            ExtraMeterPrice = 0m,
                             IsActive = true,
                             ItemGroupId = new Guid("c2000000-0000-4000-8000-000000000002"),
                             MinQuantity = 0m,
@@ -2151,9 +2364,11 @@ namespace KitchenProject.Migrations
                         new
                         {
                             Id = new Guid("f0000000-0000-4000-8000-000000000106"),
+                            BaseLength = 0m,
                             Category = "تقسيمات وسيرفودرايف",
                             Code = "FG-0106",
                             Created = new DateTime(2026, 9, 5, 13, 1, 21, 0, DateTimeKind.Utc),
+                            ExtraMeterPrice = 0m,
                             IsActive = true,
                             ItemGroupId = new Guid("c3000000-0000-4000-8000-000000000003"),
                             MinQuantity = 0m,
@@ -2166,9 +2381,11 @@ namespace KitchenProject.Migrations
                         new
                         {
                             Id = new Guid("f0000000-0000-4000-8000-000000000107"),
+                            BaseLength = 0m,
                             Category = "تقسيمات وسيرفودرايف",
                             Code = "FG-0107",
                             Created = new DateTime(2026, 9, 5, 13, 1, 21, 0, DateTimeKind.Utc),
+                            ExtraMeterPrice = 0m,
                             IsActive = true,
                             ItemGroupId = new Guid("c3000000-0000-4000-8000-000000000003"),
                             MinQuantity = 0m,
@@ -2181,9 +2398,11 @@ namespace KitchenProject.Migrations
                         new
                         {
                             Id = new Guid("f0000000-0000-4000-8000-000000000108"),
+                            BaseLength = 0m,
                             Category = "تقسيمات وسيرفودرايف",
                             Code = "FG-0108",
                             Created = new DateTime(2026, 9, 5, 13, 1, 21, 0, DateTimeKind.Utc),
+                            ExtraMeterPrice = 0m,
                             IsActive = true,
                             ItemGroupId = new Guid("c3000000-0000-4000-8000-000000000003"),
                             MinQuantity = 0m,
@@ -2196,9 +2415,11 @@ namespace KitchenProject.Migrations
                         new
                         {
                             Id = new Guid("f0000000-0000-4000-8000-000000000109"),
+                            BaseLength = 0m,
                             Category = "تقسيمات وسيرفودرايف",
                             Code = "FG-0109",
                             Created = new DateTime(2026, 9, 5, 13, 1, 21, 0, DateTimeKind.Utc),
+                            ExtraMeterPrice = 0m,
                             IsActive = true,
                             ItemGroupId = new Guid("c3000000-0000-4000-8000-000000000003"),
                             MinQuantity = 0m,
@@ -2211,9 +2432,11 @@ namespace KitchenProject.Migrations
                         new
                         {
                             Id = new Guid("f0000000-0000-4000-8000-000000000110"),
+                            BaseLength = 0m,
                             Category = "تقسيمات وسيرفودرايف",
                             Code = "FG-0110",
                             Created = new DateTime(2026, 9, 5, 13, 1, 21, 0, DateTimeKind.Utc),
+                            ExtraMeterPrice = 0m,
                             IsActive = true,
                             ItemGroupId = new Guid("c3000000-0000-4000-8000-000000000003"),
                             MinQuantity = 0m,
@@ -2226,9 +2449,11 @@ namespace KitchenProject.Migrations
                         new
                         {
                             Id = new Guid("f0000000-0000-4000-8000-000000000111"),
+                            BaseLength = 0m,
                             Category = "تقسيمات وسيرفودرايف",
                             Code = "FG-0111",
                             Created = new DateTime(2026, 9, 5, 13, 1, 21, 0, DateTimeKind.Utc),
+                            ExtraMeterPrice = 0m,
                             IsActive = true,
                             ItemGroupId = new Guid("c3000000-0000-4000-8000-000000000003"),
                             MinQuantity = 0m,
@@ -2241,9 +2466,11 @@ namespace KitchenProject.Migrations
                         new
                         {
                             Id = new Guid("f0000000-0000-4000-8000-000000000112"),
+                            BaseLength = 0m,
                             Category = "تقسيمات وسيرفودرايف",
                             Code = "FG-0112",
                             Created = new DateTime(2026, 9, 5, 13, 1, 21, 0, DateTimeKind.Utc),
+                            ExtraMeterPrice = 0m,
                             IsActive = true,
                             ItemGroupId = new Guid("c3000000-0000-4000-8000-000000000003"),
                             MinQuantity = 0m,
@@ -2256,9 +2483,11 @@ namespace KitchenProject.Migrations
                         new
                         {
                             Id = new Guid("f0000000-0000-4000-8000-000000000113"),
+                            BaseLength = 0m,
                             Category = "تقسيمات وسيرفودرايف",
                             Code = "FG-0113",
                             Created = new DateTime(2026, 9, 5, 13, 1, 21, 0, DateTimeKind.Utc),
+                            ExtraMeterPrice = 0m,
                             IsActive = true,
                             ItemGroupId = new Guid("c3000000-0000-4000-8000-000000000003"),
                             MinQuantity = 0m,
@@ -2271,9 +2500,11 @@ namespace KitchenProject.Migrations
                         new
                         {
                             Id = new Guid("f0000000-0000-4000-8000-000000000114"),
+                            BaseLength = 0m,
                             Category = "تقسيمات وسيرفودرايف",
                             Code = "FG-0114",
                             Created = new DateTime(2026, 9, 5, 13, 1, 21, 0, DateTimeKind.Utc),
+                            ExtraMeterPrice = 0m,
                             IsActive = true,
                             ItemGroupId = new Guid("c3000000-0000-4000-8000-000000000003"),
                             MinQuantity = 0m,
@@ -2287,9 +2518,11 @@ namespace KitchenProject.Migrations
                         new
                         {
                             Id = new Guid("f0000000-0000-4000-8000-000000000115"),
+                            BaseLength = 0m,
                             Category = "إكسسوارات تركية وصينية",
                             Code = "FG-0115",
                             Created = new DateTime(2026, 9, 5, 13, 1, 21, 0, DateTimeKind.Utc),
+                            ExtraMeterPrice = 0m,
                             IsActive = true,
                             ItemGroupId = new Guid("c4000000-0000-4000-8000-000000000004"),
                             MinQuantity = 0m,
@@ -2302,9 +2535,11 @@ namespace KitchenProject.Migrations
                         new
                         {
                             Id = new Guid("f0000000-0000-4000-8000-000000000116"),
+                            BaseLength = 0m,
                             Category = "إكسسوارات تركية وصينية",
                             Code = "FG-0116",
                             Created = new DateTime(2026, 9, 5, 13, 1, 21, 0, DateTimeKind.Utc),
+                            ExtraMeterPrice = 0m,
                             IsActive = true,
                             ItemGroupId = new Guid("c4000000-0000-4000-8000-000000000004"),
                             MinQuantity = 0m,
@@ -2317,9 +2552,11 @@ namespace KitchenProject.Migrations
                         new
                         {
                             Id = new Guid("f0000000-0000-4000-8000-000000000117"),
+                            BaseLength = 0m,
                             Category = "إكسسوارات تركية وصينية",
                             Code = "FG-0117",
                             Created = new DateTime(2026, 9, 5, 13, 1, 21, 0, DateTimeKind.Utc),
+                            ExtraMeterPrice = 0m,
                             IsActive = true,
                             ItemGroupId = new Guid("c4000000-0000-4000-8000-000000000004"),
                             MinQuantity = 0m,
@@ -2332,9 +2569,11 @@ namespace KitchenProject.Migrations
                         new
                         {
                             Id = new Guid("f0000000-0000-4000-8000-000000000118"),
+                            BaseLength = 0m,
                             Category = "إكسسوارات تركية وصينية",
                             Code = "FG-0118",
                             Created = new DateTime(2026, 9, 5, 13, 1, 21, 0, DateTimeKind.Utc),
+                            ExtraMeterPrice = 0m,
                             IsActive = true,
                             ItemGroupId = new Guid("c4000000-0000-4000-8000-000000000004"),
                             MinQuantity = 0m,
@@ -2347,9 +2586,11 @@ namespace KitchenProject.Migrations
                         new
                         {
                             Id = new Guid("f0000000-0000-4000-8000-000000000119"),
+                            BaseLength = 0m,
                             Category = "إكسسوارات تركية وصينية",
                             Code = "FG-0119",
                             Created = new DateTime(2026, 9, 5, 13, 1, 21, 0, DateTimeKind.Utc),
+                            ExtraMeterPrice = 0m,
                             IsActive = true,
                             ItemGroupId = new Guid("c4000000-0000-4000-8000-000000000004"),
                             MinQuantity = 0m,
@@ -2362,9 +2603,11 @@ namespace KitchenProject.Migrations
                         new
                         {
                             Id = new Guid("f0000000-0000-4000-8000-000000000120"),
+                            BaseLength = 0m,
                             Category = "إكسسوارات تركية وصينية",
                             Code = "FG-0120",
                             Created = new DateTime(2026, 9, 5, 13, 1, 21, 0, DateTimeKind.Utc),
+                            ExtraMeterPrice = 0m,
                             IsActive = true,
                             ItemGroupId = new Guid("c4000000-0000-4000-8000-000000000004"),
                             MinQuantity = 0m,
@@ -2377,9 +2620,11 @@ namespace KitchenProject.Migrations
                         new
                         {
                             Id = new Guid("f0000000-0000-4000-8000-000000000121"),
+                            BaseLength = 0m,
                             Category = "إكسسوارات تركية وصينية",
                             Code = "FG-0121",
                             Created = new DateTime(2026, 9, 5, 13, 1, 21, 0, DateTimeKind.Utc),
+                            ExtraMeterPrice = 0m,
                             IsActive = true,
                             ItemGroupId = new Guid("c4000000-0000-4000-8000-000000000004"),
                             MinQuantity = 0m,
@@ -2392,9 +2637,11 @@ namespace KitchenProject.Migrations
                         new
                         {
                             Id = new Guid("f0000000-0000-4000-8000-000000000122"),
+                            BaseLength = 0m,
                             Category = "إكسسوارات تركية وصينية",
                             Code = "FG-0122",
                             Created = new DateTime(2026, 9, 5, 13, 1, 21, 0, DateTimeKind.Utc),
+                            ExtraMeterPrice = 0m,
                             IsActive = true,
                             ItemGroupId = new Guid("c4000000-0000-4000-8000-000000000004"),
                             MinQuantity = 0m,
@@ -2407,9 +2654,11 @@ namespace KitchenProject.Migrations
                         new
                         {
                             Id = new Guid("f0000000-0000-4000-8000-000000000123"),
+                            BaseLength = 0m,
                             Category = "إكسسوارات تركية وصينية",
                             Code = "FG-0123",
                             Created = new DateTime(2026, 9, 5, 13, 1, 21, 0, DateTimeKind.Utc),
+                            ExtraMeterPrice = 0m,
                             IsActive = true,
                             ItemGroupId = new Guid("c4000000-0000-4000-8000-000000000004"),
                             MinQuantity = 0m,
@@ -2422,9 +2671,11 @@ namespace KitchenProject.Migrations
                         new
                         {
                             Id = new Guid("f0000000-0000-4000-8000-000000000124"),
+                            BaseLength = 0m,
                             Category = "إكسسوارات تركية وصينية",
                             Code = "FG-0124",
                             Created = new DateTime(2026, 9, 5, 13, 1, 21, 0, DateTimeKind.Utc),
+                            ExtraMeterPrice = 0m,
                             IsActive = true,
                             ItemGroupId = new Guid("c4000000-0000-4000-8000-000000000004"),
                             MinQuantity = 0m,
@@ -2437,9 +2688,11 @@ namespace KitchenProject.Migrations
                         new
                         {
                             Id = new Guid("f0000000-0000-4000-8000-000000000125"),
+                            BaseLength = 0m,
                             Category = "إكسسوارات تركية وصينية",
                             Code = "FG-0125",
                             Created = new DateTime(2026, 9, 5, 13, 1, 21, 0, DateTimeKind.Utc),
+                            ExtraMeterPrice = 0m,
                             IsActive = true,
                             ItemGroupId = new Guid("c4000000-0000-4000-8000-000000000004"),
                             MinQuantity = 0m,
@@ -2452,9 +2705,11 @@ namespace KitchenProject.Migrations
                         new
                         {
                             Id = new Guid("f0000000-0000-4000-8000-000000000126"),
+                            BaseLength = 0m,
                             Category = "إكسسوارات تركية وصينية",
                             Code = "FG-0126",
                             Created = new DateTime(2026, 9, 5, 13, 1, 21, 0, DateTimeKind.Utc),
+                            ExtraMeterPrice = 0m,
                             IsActive = true,
                             ItemGroupId = new Guid("c4000000-0000-4000-8000-000000000004"),
                             MinQuantity = 0m,
@@ -2467,9 +2722,11 @@ namespace KitchenProject.Migrations
                         new
                         {
                             Id = new Guid("f0000000-0000-4000-8000-000000000127"),
+                            BaseLength = 0m,
                             Category = "إكسسوارات تركية وصينية",
                             Code = "FG-0127",
                             Created = new DateTime(2026, 9, 5, 13, 1, 21, 0, DateTimeKind.Utc),
+                            ExtraMeterPrice = 0m,
                             IsActive = true,
                             ItemGroupId = new Guid("c4000000-0000-4000-8000-000000000004"),
                             MinQuantity = 0m,
@@ -2482,9 +2739,11 @@ namespace KitchenProject.Migrations
                         new
                         {
                             Id = new Guid("f0000000-0000-4000-8000-000000000128"),
+                            BaseLength = 0m,
                             Category = "إكسسوارات تركية وصينية",
                             Code = "FG-0128",
                             Created = new DateTime(2026, 9, 5, 13, 1, 21, 0, DateTimeKind.Utc),
+                            ExtraMeterPrice = 0m,
                             IsActive = true,
                             ItemGroupId = new Guid("c4000000-0000-4000-8000-000000000004"),
                             MinQuantity = 0m,
@@ -2497,9 +2756,11 @@ namespace KitchenProject.Migrations
                         new
                         {
                             Id = new Guid("f0000000-0000-4000-8000-000000000129"),
+                            BaseLength = 0m,
                             Category = "إضاءة LED",
                             Code = "FG-0129",
                             Created = new DateTime(2026, 9, 5, 13, 1, 21, 0, DateTimeKind.Utc),
+                            ExtraMeterPrice = 0m,
                             IsActive = true,
                             ItemGroupId = new Guid("c4000000-0000-4000-8000-000000000004"),
                             MinQuantity = 0m,
@@ -2512,9 +2773,11 @@ namespace KitchenProject.Migrations
                         new
                         {
                             Id = new Guid("f0000000-0000-4000-8000-000000000130"),
+                            BaseLength = 0m,
                             Category = "إضاءة LED",
                             Code = "FG-0130",
                             Created = new DateTime(2026, 9, 5, 13, 1, 21, 0, DateTimeKind.Utc),
+                            ExtraMeterPrice = 0m,
                             IsActive = true,
                             ItemGroupId = new Guid("c4000000-0000-4000-8000-000000000004"),
                             MinQuantity = 0m,
@@ -2527,9 +2790,11 @@ namespace KitchenProject.Migrations
                         new
                         {
                             Id = new Guid("f0000000-0000-4000-8000-000000000131"),
+                            BaseLength = 0m,
                             Category = "إضاءة LED",
                             Code = "FG-0131",
                             Created = new DateTime(2026, 9, 5, 13, 1, 21, 0, DateTimeKind.Utc),
+                            ExtraMeterPrice = 0m,
                             IsActive = true,
                             ItemGroupId = new Guid("c4000000-0000-4000-8000-000000000004"),
                             MinQuantity = 0m,
@@ -2542,9 +2807,11 @@ namespace KitchenProject.Migrations
                         new
                         {
                             Id = new Guid("f0000000-0000-4000-8000-000000000132"),
+                            BaseLength = 0m,
                             Category = "أجهزة وإكسسوارات ذكية",
                             Code = "FG-0132",
                             Created = new DateTime(2026, 9, 5, 13, 1, 21, 0, DateTimeKind.Utc),
+                            ExtraMeterPrice = 0m,
                             IsActive = true,
                             ItemGroupId = new Guid("c4000000-0000-4000-8000-000000000004"),
                             MinQuantity = 0m,
@@ -2557,9 +2824,11 @@ namespace KitchenProject.Migrations
                         new
                         {
                             Id = new Guid("f0000000-0000-4000-8000-000000000133"),
+                            BaseLength = 0m,
                             Category = "أجهزة وإكسسوارات ذكية",
                             Code = "FG-0133",
                             Created = new DateTime(2026, 9, 5, 13, 1, 21, 0, DateTimeKind.Utc),
+                            ExtraMeterPrice = 0m,
                             IsActive = true,
                             ItemGroupId = new Guid("c4000000-0000-4000-8000-000000000004"),
                             MinQuantity = 0m,
@@ -2572,9 +2841,11 @@ namespace KitchenProject.Migrations
                         new
                         {
                             Id = new Guid("f0000000-0000-4000-8000-000000000134"),
+                            BaseLength = 0m,
                             Category = "الخدمات والتجهيزات",
                             Code = "FG-0134",
                             Created = new DateTime(2026, 9, 5, 13, 1, 21, 0, DateTimeKind.Utc),
+                            ExtraMeterPrice = 0m,
                             IsActive = true,
                             ItemGroupId = new Guid("d1000000-0000-4000-8000-000000000001"),
                             MinQuantity = 0m,
@@ -2587,9 +2858,11 @@ namespace KitchenProject.Migrations
                         new
                         {
                             Id = new Guid("f0000000-0000-4000-8000-000000000135"),
+                            BaseLength = 0m,
                             Category = "الخدمات والتجهيزات",
                             Code = "FG-0135",
                             Created = new DateTime(2026, 9, 5, 13, 1, 21, 0, DateTimeKind.Utc),
+                            ExtraMeterPrice = 0m,
                             IsActive = true,
                             ItemGroupId = new Guid("d1000000-0000-4000-8000-000000000001"),
                             MinQuantity = 0m,
@@ -2603,9 +2876,11 @@ namespace KitchenProject.Migrations
                         new
                         {
                             Id = new Guid("f0000000-0000-4000-8000-000000000136"),
+                            BaseLength = 0m,
                             Category = "الخدمات والتجهيزات",
                             Code = "FG-0136",
                             Created = new DateTime(2026, 9, 5, 13, 1, 21, 0, DateTimeKind.Utc),
+                            ExtraMeterPrice = 0m,
                             IsActive = true,
                             ItemGroupId = new Guid("d1000000-0000-4000-8000-000000000001"),
                             MinQuantity = 0m,
@@ -3344,6 +3619,9 @@ namespace KitchenProject.Migrations
                     b.Property<Guid?>("ItemId")
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<decimal?>("Length")
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<DateTime?>("Modified")
                         .HasColumnType("datetime2");
 
@@ -3356,6 +3634,10 @@ namespace KitchenProject.Migrations
 
                     b.Property<Guid>("QuoteId")
                         .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Section")
+                        .HasMaxLength(60)
+                        .HasColumnType("nvarchar(60)");
 
                     b.Property<string>("Unit")
                         .IsRequired()
@@ -3418,6 +3700,9 @@ namespace KitchenProject.Migrations
                     b.Property<int>("PageSize")
                         .HasColumnType("int");
 
+                    b.Property<decimal>("WorkerMeterRate")
+                        .HasColumnType("decimal(18,2)");
+
                     b.HasKey("Id");
 
                     b.ToTable("SiteInfo");
@@ -3432,7 +3717,8 @@ namespace KitchenProject.Migrations
                             LetterheadUrl = "/images/brand/letterhead.png",
                             LogoUrl = "/images/brand/logo.png",
                             Name = "بن قسومة لحلول المطابخ",
-                            PageSize = 10
+                            PageSize = 10,
+                            WorkerMeterRate = 0m
                         });
                 });
 
@@ -3781,6 +4067,128 @@ namespace KitchenProject.Migrations
                             IsActive = true,
                             Name = "المخزن الرئيسي"
                         });
+                });
+
+            modelBuilder.Entity("KitchenProject.Models.Entities.Worker", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasDefaultValueSql("NEWID()");
+
+                    b.Property<DateTime>("Created")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("Modified")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.Property<string>("Phone")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Workers");
+                });
+
+            modelBuilder.Entity("KitchenProject.Models.Entities.WorkerPayment", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasDefaultValueSql("NEWID()");
+
+                    b.Property<decimal>("Amount")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<DateTime>("Created")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CreatedBy")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<DateTime?>("Modified")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.Property<int>("Payment")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("PaymentDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("WorkerId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("WorkerId");
+
+                    b.ToTable("WorkerPayments");
+                });
+
+            modelBuilder.Entity("KitchenProject.Models.Entities.WorkerWage", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasDefaultValueSql("NEWID()");
+
+                    b.Property<decimal>("Amount")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<DateTime>("Created")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CreatedBy")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<decimal>("Meters")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<DateTime?>("Modified")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.Property<Guid>("ProjectId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<decimal>("Rate")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<DateTime>("WageDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("WorkerId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProjectId");
+
+                    b.HasIndex("WorkerId");
+
+                    b.ToTable("WorkerWages");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole", b =>
@@ -4362,6 +4770,36 @@ namespace KitchenProject.Migrations
                     b.Navigation("ApplicationUser");
                 });
 
+            modelBuilder.Entity("KitchenProject.Models.Entities.WorkerPayment", b =>
+                {
+                    b.HasOne("KitchenProject.Models.Entities.Worker", "Worker")
+                        .WithMany("Payments")
+                        .HasForeignKey("WorkerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Worker");
+                });
+
+            modelBuilder.Entity("KitchenProject.Models.Entities.WorkerWage", b =>
+                {
+                    b.HasOne("KitchenProject.Models.Entities.Project", "Project")
+                        .WithMany()
+                        .HasForeignKey("ProjectId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("KitchenProject.Models.Entities.Worker", "Worker")
+                        .WithMany("Wages")
+                        .HasForeignKey("WorkerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Project");
+
+                    b.Navigation("Worker");
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
                 {
                     b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole", null)
@@ -4506,6 +4944,13 @@ namespace KitchenProject.Migrations
             modelBuilder.Entity("KitchenProject.Models.Entities.Warehouse", b =>
                 {
                     b.Navigation("StockTransactions");
+                });
+
+            modelBuilder.Entity("KitchenProject.Models.Entities.Worker", b =>
+                {
+                    b.Navigation("Payments");
+
+                    b.Navigation("Wages");
                 });
 #pragma warning restore 612, 618
         }

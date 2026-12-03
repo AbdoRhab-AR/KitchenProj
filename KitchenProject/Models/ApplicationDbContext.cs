@@ -30,6 +30,9 @@ namespace KitchenProject.Models
 		public DbSet<Item> Items { get; set; }
 		public DbSet<ItemGroup> ItemGroups { get; set; }
 		public DbSet<DesignPackage> DesignPackages { get; set; }
+		public DbSet<Worker> Workers { get; set; }
+		public DbSet<WorkerWage> WorkerWages { get; set; }
+		public DbSet<WorkerPayment> WorkerPayments { get; set; }
 		public DbSet<Warehouse> Warehouses { get; set; }
 		public DbSet<StockTransaction> StockTransactions { get; set; }
 		public DbSet<Purchase> Purchases { get; set; }
@@ -224,6 +227,13 @@ namespace KitchenProject.Models
 			modelBuilder.Entity<Project>()
 				.HasOne(x => x.DesignPackage).WithMany()
 				.HasForeignKey(x => x.DesignPackageId).OnDelete(DeleteBehavior.Restrict);
+
+			modelBuilder.Entity<Worker>().Property(x => x.Id).HasDefaultValueSql("NEWID()");
+			modelBuilder.Entity<WorkerWage>().Property(x => x.Id).HasDefaultValueSql("NEWID()");
+			modelBuilder.Entity<WorkerPayment>().Property(x => x.Id).HasDefaultValueSql("NEWID()");
+			modelBuilder.Entity<WorkerWage>().HasOne(x => x.Worker).WithMany(x => x.Wages).HasForeignKey(x => x.WorkerId).OnDelete(DeleteBehavior.Restrict);
+			modelBuilder.Entity<WorkerWage>().HasOne(x => x.Project).WithMany().HasForeignKey(x => x.ProjectId).OnDelete(DeleteBehavior.Restrict);
+			modelBuilder.Entity<WorkerPayment>().HasOne(x => x.Worker).WithMany(x => x.Payments).HasForeignKey(x => x.WorkerId).OnDelete(DeleteBehavior.Restrict);
 
 			modelBuilder.Entity<QuoteItem>()
 				.HasOne(x => x.Item).WithMany()

@@ -12,7 +12,7 @@ namespace KitchenProject.Classes
 		public const int MaxSearchLength = 60;
 
 		public const string InvalidSearchMessage =
-			"تم إيقاف البحث: يُسمح بالبحث بالاسم فقط (حروف عربية أو إنجليزية فقط) ويُمنع إدخال الأرقام أو الرموز أو الأوامر.";
+			"اكتب في البحث الاسم أو الهاتف أو الرقم فقط، بدون رموز.";
 
 		public const string InvalidEntityNameMessage =
 			"الاسم المدخل يحتوي على رموز أو أوامر غير مسموح بها أمنياً.";
@@ -20,6 +20,11 @@ namespace KitchenProject.Classes
 		// البحث بالاسم فقط: حروف عربية وإنجليزية ومسافات فقط (بدون أرقام أو رموز أو علامات ترقيم)
 		[GeneratedRegex(@"^[\u0621-\u064A\u066E-\u06D3\u064B-\u065Fa-zA-Z\s]+$", RegexOptions.Compiled)]
 		private static partial Regex NameOnlyRegex();
+
+		// البحث العام: الاسم أو الهاتف أو الكود أو الرقم (حروف وأرقام ومسافات و - / .)
+		// الاستعلامات كلها عبر EF بمعاملات، فالأرقام والأكواد آمنة
+		[GeneratedRegex(@"^[ء-يٮ-ۓً-ٟ٠-٩a-zA-Z0-9\s\-/.]+$", RegexOptions.Compiled)]
+		private static partial Regex SearchTextRegex();
 
 		// أنماط الرموز الخطرة أو محاولات الحقن
 		[GeneratedRegex(@"[<>'""`;=\\|&${}\[\]^~%*+!?@#]|--|/\*|\*/|0x[0-9a-fA-F]+", RegexOptions.Compiled)]
@@ -67,24 +72,14 @@ namespace KitchenProject.Classes
 				return false;
 			}
 
-			if (DangerousSymbolsRegex().IsMatch(trimmed) || !NameOnlyRegex().IsMatch(trimmed))
+			if (DangerousSymbolsRegex().IsMatch(trimmed) || !SearchTextRegex().IsMatch(trimmed))
 			{
 				errorMessage = InvalidSearchMessage;
 				return false;
 			}
 
-			// فحص كل كلمة للتأكد من عدم وجود أي أمر برمجي مكتوب بالحروف
-			var tokens = trimmed.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-			foreach (var token in tokens)
-			{
-				if (BlockedCommandKeywords.Contains(token))
-				{
-					errorMessage = InvalidSearchMessage;
-					return false;
-				}
-			}
-
-			cleanName = trimmed;
+			// الأرقام الهندية (٠١٢) تتحول لأرقام عادية حتى يطابق البحث الهاتف والأكواد
+			cleanName = new string(trimmed.Select(ch => ch is >= '٠' and <= '٩' ? (char)('0' + (ch - '٠')) : ch).ToArray());
 			return true;
 		}
 

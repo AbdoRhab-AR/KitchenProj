@@ -15,6 +15,10 @@ namespace KitchenProject.Models.Entities
 		public Item? Item { get; set; }
 		public Guid? ItemId { get; set; }
 
+		// القسم (مطبخ، حجرة ملابس، دولاب حائط...) لما يكون عند الزبون أكثر من حاجة في نفس العرض
+		[MaxLength(60)]
+		public string? Section { get; set; }
+
 		[Required(ErrorMessage = "وصف البند مطلوب")]
 		[MaxLength(250)]
 		public string Description { get; set; } = "";
@@ -22,6 +26,11 @@ namespace KitchenProject.Models.Entities
 		// ملاحظة قصيرة تُطبع تحت وصف البند (مقاسات، لون، خامة...)
 		[MaxLength(250)]
 		public string? Notes { get; set; }
+
+		// المقاس الفعلي بالمتر للأصناف المسعّرة بالمقاس (اختياري)
+		[Range(0, 1000, ErrorMessage = "المقاس غير صالح")]
+		[Column(TypeName = "decimal(18,2)")]
+		public decimal? Length { get; set; }
 
 		[MaxLength(30)]
 		public string Unit { get; set; } = "قطعة";

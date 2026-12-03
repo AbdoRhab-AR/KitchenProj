@@ -59,6 +59,8 @@ namespace KitchenProject.Classes
 			"PurchaseReturn" => "مرتجع شراء",
 			"SupplierPayment" => "دفعة مورد",
 			"Expense" => "مصروف",
+			"WorkerWage" => "أجر عامل",
+			"WorkerPayment" => "دفعة عامل",
 			"Stock" => "حركة مخزنية",
 			OpeningSource => "رصيد افتتاحي",
 			CloseSource => "إقفال فترة",
@@ -238,6 +240,25 @@ namespace KitchenProject.Classes
 				var text = string.IsNullOrWhiteSpace(e.Description) ? e.ExpenseType : $"{e.ExpenseType} - {e.Description}";
 				desired.Add(new("Expense", e.Id, e.ExpenseDate.Date, $"مصروف: {text}", e.ProjectId,
 					Pair(expenseAccount, MoneyAcc(e.Payment, e.CashAccountId), e.Amount)));
+			}
+
+			// أجور العمال بالمتر: تكلفة على المشروع ومستحق للعامل، ودفعاته تسدد المستحق من الخزنة/البنك
+			var wages = await _db.WorkerWages.AsNoTracking()
+				.Select(w => new { w.Id, w.Amount, w.Meters, w.WageDate, w.ProjectId, WorkerName = w.Worker.Name, w.Project.ProjectNo })
+				.ToListAsync();
+			foreach (var w in wages.Where(w => w.Amount > 0))
+			{
+				desired.Add(new("WorkerWage", w.Id, w.WageDate.Date, $"أجر عامل: {w.WorkerName} - {w.Meters:0.##} م - مشروع {w.ProjectNo}", w.ProjectId,
+					Pair(Acc("WorkerWages"), Acc("WagesPayable"), w.Amount)));
+			}
+
+			var workerPayments = await _db.WorkerPayments.AsNoTracking()
+				.Select(p => new { p.Id, p.Amount, p.PaymentDate, p.Payment, WorkerName = p.Worker.Name })
+				.ToListAsync();
+			foreach (var p in workerPayments.Where(p => p.Amount > 0))
+			{
+				desired.Add(new("WorkerPayment", p.Id, p.PaymentDate.Date, $"دفعة للعامل {p.WorkerName}", null,
+					Pair(Acc("WagesPayable"), MoneyAcc(p.Payment, null), p.Amount)));
 			}
 
 			// الصرف للمشاريع = تكلفة خامات، والصرف بدون مشروع والتسويات = فروقات مخزون (مرتجعات الشراء لها قيد مستقل)

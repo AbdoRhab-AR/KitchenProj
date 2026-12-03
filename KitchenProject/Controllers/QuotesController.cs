@@ -70,7 +70,8 @@ namespace KitchenProject.Controllers
 				}
 				else
 				{
-					query = query.Where(q => q.Project.ProjectName.Contains(validName)
+					query = query.Where(q => q.QuoteNo.Contains(validName) || q.Project.ProjectNo.Contains(validName)
+										  || q.Project.ProjectName.Contains(validName)
 										  || q.Project.Customer.Name.Contains(validName));
 				}
 			}
@@ -385,6 +386,11 @@ namespace KitchenProject.Controllers
 
 			// الصفوف الفارغة في جدول البنود تُتجاهل
 			quote.Items = quote.Items.Where(i => !string.IsNullOrWhiteSpace(i.Description)).ToList();
+			foreach (var line in quote.Items)
+			{
+				var section = line.Section?.Trim();
+				line.Section = string.IsNullOrEmpty(section) ? null : (section.Length > 60 ? section[..60] : section);
+			}
 			foreach (var key in ModelState.Keys.Where(k => k.StartsWith("Items[")).ToList())
 			{
 				ModelState.Remove(key);
@@ -397,6 +403,9 @@ namespace KitchenProject.Controllers
 				ModelState.AddModelError("", "تأكد من أن الكميات أكبر من صفر والأسعار غير سالبة");
 			else if (quote.Items.Count > 1)
 				quote.Items = MergeDuplicateCatalogItems(quote.Items);
+
+			foreach (var line in quote.Items.Where(i => i.ItemId is null || i.ItemId == Guid.Empty || i.Length <= 0))
+				line.Length = null;
 
 			var catalogIds = quote.Items
 				.Where(i => i.ItemId.HasValue && i.ItemId.Value != Guid.Empty)
@@ -415,6 +424,9 @@ namespace KitchenProject.Controllers
 					if (line.ItemId is not { } itemId || !catalogItems.TryGetValue(itemId, out var catItem))
 						continue;
 
+					if (catItem.BaseLength <= 0)
+						line.Length = null;
+
 					var cost = Math.Max(catItem.PurchasePrice, avgCosts.GetValueOrDefault(itemId));
 					if (cost > 0 && line.UnitPrice < cost)
 					{
@@ -431,13 +443,15 @@ namespace KitchenProject.Controllers
 		private static List<QuoteItem> MergeDuplicateCatalogItems(List<QuoteItem> items)
 		{
 			var result = new List<QuoteItem>(items.Count);
-			var firstByItemId = new Dictionary<Guid, QuoteItem>();
+			// نفس الصنف في قسمين مختلفين (مطبخ / حجرة ملابس) يقعد بندين
+			var firstByItemId = new Dictionary<(Guid, string), QuoteItem>();
 
 			foreach (var item in items)
 			{
-				if (item.ItemId is { } itemId && itemId != Guid.Empty)
+				if (item.ItemId is { } itemId && itemId != Guid.Empty && !(item.Length > 0))
 				{
-					if (firstByItemId.TryGetValue(itemId, out var first))
+					var key = (itemId, item.Section ?? "");
+					if (firstByItemId.TryGetValue(key, out var first))
 					{
 						first.Quantity += item.Quantity;
 						if (!string.IsNullOrWhiteSpace(item.Notes))
@@ -457,7 +471,7 @@ namespace KitchenProject.Controllers
 						continue;
 					}
 
-					firstByItemId[itemId] = item;
+					firstByItemId[key] = item;
 				}
 
 				result.Add(item);

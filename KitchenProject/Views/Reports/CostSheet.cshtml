@@ -10,6 +10,7 @@
     var materials = (List<CostSheetMaterial>)ViewBag.Materials;
     var contracts = Model.Contracts.Where(c => c.Status != ContractStatuses.Cancelled).ToList();
     var expenses = Model.Expenses.OrderBy(e => e.ExpenseDate).ToList();
+    var wages = ViewBag.Wages as List<WorkerWage> ?? new();
     string Pct(decimal part) => profit.SaleValue > 0 ? (part / profit.SaleValue * 100).ToString("0.#") + "%" : "-";
 }
 
@@ -172,7 +173,7 @@ else
 
 <!-- Expenses -->
 <div class="section-title">مصروفات المشروع</div>
-@if (expenses.Any())
+@if (expenses.Any() || wages.Any())
 {
     <table class="table table-bordered print-table">
         <thead>
@@ -186,6 +187,15 @@ else
                     <td>@e.ExpenseType</td>
                     <td>@e.Description</td>
                     <td class="fw-bold">@e.Amount.ToString("N2")</td>
+                </tr>
+            }
+            @foreach (var w in wages)
+            {
+                <tr>
+                    <td>@w.WageDate.ToString("yyyy/MM/dd")</td>
+                    <td>أجر عامل (بالمتر)</td>
+                    <td>@w.Worker.Name — @w.Meters.ToString("0.##") م × @w.Rate.ToString("N2")</td>
+                    <td class="fw-bold">@w.Amount.ToString("N2")</td>
                 </tr>
             }
             <tr>

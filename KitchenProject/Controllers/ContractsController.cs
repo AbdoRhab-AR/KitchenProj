@@ -62,7 +62,8 @@ namespace KitchenProject.Controllers
 				}
 				else
 				{
-					query = query.Where(c => c.Projects.ProjectName.Contains(validName)
+					query = query.Where(c => c.ContractNo.Contains(validName) || c.Projects.ProjectNo.Contains(validName) || c.Projects.Customer.Phone.Contains(validName)
+										  || c.Projects.ProjectName.Contains(validName)
 										  || c.Projects.Customer.Name.Contains(validName));
 				}
 			}
@@ -130,8 +131,20 @@ namespace KitchenProject.Controllers
 				ContractNo = await GenerateContractNoAsync(),
 				ProjectId = projectId ?? Guid.Empty,
 				StartDate = DateTime.Today,
-				Status = ContractStatuses.Draft
+				// العقد يُنشأ عادة بعد توقيع الزبون، فيبدأ "ساري" بدل ما يبدلها الموظف بإيده
+				Status = ContractStatuses.Active
 			};
+
+			// من صفحة المشروع: نختار آخر عرض سعر معتمد ما عليهوش عقد، فتتعبى القيمة والبنود وحدها
+			if (!quoteId.HasValue && projectId.HasValue)
+			{
+				quoteId = await _quote.Entity
+					.GetWhere(q => q.ProjectId == projectId.Value && q.Status == DesignStatus.Approved
+								&& !_contract.Entity.GetAll().Any(c => c.QuoteId == q.Id))
+					.OrderByDescending(q => q.Created)
+					.Select(q => (Guid?)q.Id)
+					.FirstOrDefaultAsync();
+			}
 
 			if (quoteId.HasValue)
 			{

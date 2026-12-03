@@ -59,7 +59,7 @@
                         <label asp-for="Phone" class="form-label fw-bold">رقم الهاتف الرئيسي <span class="text-danger">*</span></label>
                         <div class="input-group">
                             <span class="input-group-text bg-white border-end-0"><i class="fa-solid fa-phone text-muted"></i></span>
-                            <input asp-for="Phone" class="form-control border-start-0" placeholder="مثال: 01012345678" />
+                            <input asp-for="Phone" class="form-control border-start-0" placeholder="مثال: 0912345678" inputmode="numeric" maxlength="10" />
                         </div>
                         <span asp-validation-for="Phone" class="text-danger small"></span>
                     </div>
@@ -86,27 +86,27 @@
 
                     <!-- City -->
                     <div class="col-12 col-md-6">
-                        <label asp-for="City" class="form-label fw-bold">المدينة / المنطقة <span class="text-danger">*</span></label>
+                        <label asp-for="City" class="form-label fw-bold">المدينة / المنطقة (اختياري)</label>
                         <div class="input-group">
                             <span class="input-group-text bg-white border-end-0"><i class="fa-solid fa-city text-muted"></i></span>
-                            <input asp-for="City" class="form-control border-start-0" placeholder="مثال: القاهرة / المعادي..." />
+                            <input asp-for="City" class="form-control border-start-0" placeholder="مثال: طرابلس / عين زارة..." />
                         </div>
                         <span asp-validation-for="City" class="text-danger small"></span>
                     </div>
 
                     <!-- Detailed Address -->
                     <div class="col-12">
-                        <label asp-for="Address" class="form-label fw-bold">العنوان التفصيلي (مكان المطبخ) <span class="text-danger">*</span></label>
+                        <label asp-for="Address" class="form-label fw-bold">العنوان التفصيلي (اختياري)</label>
                         <div class="input-group">
                             <span class="input-group-text bg-white border-end-0"><i class="fa-solid fa-location-dot text-muted"></i></span>
-                            <input asp-for="Address" class="form-control border-start-0" placeholder="رقم العمارة، الشارع، الشقة، الدور..." />
+                            <input asp-for="Address" class="form-control border-start-0" placeholder="الشارع، أقرب معلم، الدور..." />
                         </div>
                         <span asp-validation-for="Address" class="text-danger small"></span>
                     </div>
 
                     <!-- Notes -->
                     <div class="col-12">
-                        <label asp-for="Notes" class="form-label fw-bold">ملاحظات واهتمامات العميل <span class="text-danger">*</span></label>
+                        <label asp-for="Notes" class="form-label fw-bold">ملاحظات (اختياري)</label>
                         <textarea asp-for="Notes" class="form-control" rows="3" placeholder="سجل تفاصيل اهتمام العميل (نوع المطبخ المطلوب، الميزانية المتوقعة، تفضيلات الألوان، إلخ)..."></textarea>
                         <span asp-validation-for="Notes" class="text-danger small"></span>
                     </div>

@@ -25,6 +25,7 @@ namespace KitchenProject.Controllers
 		private readonly IUnitOfWork<DesignPackage> _package;
 		private readonly LookupService _lookup;
 		private readonly IWebHostEnvironment _env;
+		private readonly WagesService _wages;
 
 		public ProjectsController(IUnitOfWork<Project> project,
 								  IUnitOfWork<Customer> customer,
@@ -34,8 +35,10 @@ namespace KitchenProject.Controllers
 								  IUnitOfWork<Expense> expense,
 								  IUnitOfWork<DesignPackage> package,
 								  LookupService lookup,
-								  IWebHostEnvironment env)
+								  IWebHostEnvironment env,
+								  WagesService wages)
 		{
+			_wages = wages;
 			_project = project;
 			_customer = customer;
 			_purchase = purchase;
@@ -66,7 +69,8 @@ namespace KitchenProject.Controllers
 				}
 				else
 				{
-					query = query.Where(p => p.ProjectName.Contains(validName)
+					query = query.Where(p => p.ProjectNo.Contains(validName) || p.Customer.Phone.Contains(validName)
+										  || p.ProjectName.Contains(validName)
 										  || p.Customer.Name.Contains(validName));
 				}
 			}
@@ -154,6 +158,31 @@ namespace KitchenProject.Controllers
 				: new List<MaterialRequest>();
 
 			ViewBag.ProjectPics = CollectProjectPics(project);
+
+			// أجور عمال المصنع بالمتر (تدخل في مصروفات المشروع)، والأمتار من عرض السعر المعتمد
+			var wages = await _wages.ProjectWagesAsync(project.Id);
+			ViewBag.Wages = wages;
+			if (AppRoles.CanAccess(User, "Workers", "AddWage") && project.Status != ProjectStatus.Cancelled)
+			{
+				var meters = (await _wages.ProjectMetersAsync(new[] { project.Id })).GetValueOrDefault(project.Id);
+				ViewBag.WageModal = new WageModalModel
+				{
+					Workers = await _wages.ActiveWorkersAsync(),
+					Rate = await _wages.RateAsync(),
+					FixedProjectId = project.Id,
+					ReturnUrl = Url.Action(nameof(Details), new { id = project.Id }),
+					Projects = new()
+					{
+						new WageProjectOption
+						{
+							Id = project.Id,
+							Label = $"{project.ProjectNo} - {project.ProjectName}",
+							Meters = meters,
+							Assigned = wages.Sum(w => w.Meters)
+						}
+					}
+				};
+			}
 
 			return View(project);
 		}
@@ -247,8 +276,7 @@ namespace KitchenProject.Controllers
 				ProjectNo = await GenerateProjectNoAsync(),
 				ProjectName = "",
 				Status = ProjectStatus.New,
-				CustomerId = customerId ?? Guid.Empty,
-				StartDate = DateTime.Today
+				CustomerId = customerId ?? Guid.Empty
 			};
 
 			if (customerId.HasValue)
@@ -289,6 +317,13 @@ namespace KitchenProject.Controllers
 
 			await ValidateTeamMembersAsync(project);
 			await ApplyDesignPackageAsync(project);
+			await FillDefaultNameAsync(project);
+
+			// المرحلة والقيم والتواريخ يحسبها النظام من المعاينة والعرض والعقد وصرف المواد
+			project.Status = ProjectStatus.New;
+			project.EstimatedAmount = 0;
+			project.FinalAmount = 0;
+			project.StartDate = null;
 
 			if (await _project.Entity.GetAll().AnyAsync(p => p.ProjectNo == project.ProjectNo))
 			{
@@ -300,7 +335,6 @@ namespace KitchenProject.Controllers
 			{
 				project.Id = Guid.NewGuid();
 				project.Created = DateTime.UtcNow;
-				project.StartDate ??= DateTime.Today;
 				ApplyStatusDates(project);
 
 				_project.Entity.Insert(project);
@@ -347,7 +381,11 @@ namespace KitchenProject.Controllers
 			}
 
 			var existing = await _project.Entity.GetWhere(p => p.Id == id)
-				.Select(p => new { p.Created, p.SalesUserId, p.EngineerUserId, p.DesignerUserId, p.Status, p.CancellationFee, p.CancellationReason })
+				.Select(p => new
+				{
+					p.Created, p.SalesUserId, p.EngineerUserId, p.DesignerUserId, p.Status, p.CancellationFee, p.CancellationReason,
+					p.EstimatedAmount, p.FinalAmount, p.StartDate, p.DeliveredAt, p.ClosedAt
+				})
 				.FirstOrDefaultAsync();
 			if (existing == null)
 			{
@@ -361,6 +399,22 @@ namespace KitchenProject.Controllers
 
 			await ValidateTeamMembersAsync(project, existing.SalesUserId, existing.DesignerUserId);
 			await ApplyDesignPackageAsync(project);
+			await FillDefaultNameAsync(project);
+
+			// تواريخ التسليم والإغلاق لا تظهر في النموذج، فتبقى كما هي
+			project.DeliveredAt = existing.DeliveredAt;
+			project.ClosedAt = existing.ClosedAt;
+
+			// المرحلة والقيم وتاريخ البدء يعدلها المدير فقط، والباقي تبقى كما حسبها النظام
+			if (!AppRoles.IsFullAccess(User))
+			{
+				project.Status = existing.Status;
+				project.EstimatedAmount = existing.EstimatedAmount;
+				project.FinalAmount = existing.FinalAmount;
+				project.StartDate = existing.StartDate;
+				foreach (var key in new[] { nameof(Project.Status), nameof(Project.EstimatedAmount), nameof(Project.FinalAmount), nameof(Project.StartDate) })
+					ModelState.Remove(key);
+			}
 
 			if (ModelState.IsValid)
 			{
@@ -448,6 +502,36 @@ namespace KitchenProject.Controllers
 			TempData["Success"] = $"تم حذف المشروع \"{project.ProjectName}\" بنجاح";
 
 			return RedirectToAction(nameof(Index));
+		}
+
+		// POST: Projects/Advance  زر واحد في صفحة المشروع: تم التسليم ← إغلاق المشروع
+		[HttpPost]
+		[ValidateAntiForgeryToken]
+		public async Task<IActionResult> Advance(Guid id, ProjectStatus to)
+		{
+			var project = await _project.Entity.GetByIdAsync(id);
+			if (project == null)
+				return NotFound();
+
+			var allowed = to switch
+			{
+				ProjectStatus.Delivered => project.Status is ProjectStatus.Contracted or ProjectStatus.InProgress,
+				ProjectStatus.Closed => project.Status == ProjectStatus.Delivered,
+				_ => false
+			};
+			if (!allowed)
+			{
+				TempData["Error"] = "لا يمكن نقل المشروع لهذه المرحلة الآن";
+				return RedirectToAction(nameof(Details), new { id });
+			}
+
+			project.Status = to;
+			project.Modified = DateTime.UtcNow;
+			ApplyStatusDates(project);
+			await _project.SaveAsync();
+
+			TempData["Success"] = to == ProjectStatus.Delivered ? "تم تسجيل تسليم المشروع" : "تم إغلاق المشروع";
+			return RedirectToAction(nameof(Details), new { id });
 		}
 
 		// POST: Projects/Cancel
@@ -577,6 +661,23 @@ namespace KitchenProject.Controllers
 
 		private Task<string> GenerateProjectNoAsync() =>
 			DocumentNumbers.NextAsync(_project.Entity.GetAll().Select(p => p.ProjectNo), "PRJ-");
+
+		// اسم المشروع اختياري: لو تُرك فارغاً يصبح "نوع المطبخ / مطبخ - اسم العميل"
+		private async Task FillDefaultNameAsync(Project project)
+		{
+			if (!string.IsNullOrWhiteSpace(project.ProjectName) || project.CustomerId == Guid.Empty)
+				return;
+
+			var customerName = await _customer.Entity.GetWhere(c => c.Id == project.CustomerId)
+				.Select(c => c.Name).FirstOrDefaultAsync();
+			if (customerName == null)
+				return;
+
+			var kind = string.IsNullOrWhiteSpace(project.KitchenType) ? "مطبخ" : "مطبخ " + project.KitchenType.Trim();
+			var name = $"{kind} - {customerName}";
+			project.ProjectName = name.Length > 150 ? name[..150] : name;
+			ModelState.Remove(nameof(Project.ProjectName));
+		}
 
 		private static void ApplyStatusDates(Project project)
 		{

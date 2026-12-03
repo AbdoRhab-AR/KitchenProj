@@ -68,8 +68,18 @@
                         </tr>
                     </thead>
                     <tbody>
-                        @{ var n = 1; }
-                        @foreach (var item in Model.Items.OrderBy(i => i.Created))
+                        @{
+                            var n = 1;
+                            var sections = KitchenProject.Classes.QuoteSections.Group(Model.Items);
+                            var multi = sections.Count > 1;
+                        }
+                        @foreach (var grp in sections)
+                        {
+                        if (multi)
+                        {
+                            <tr class="table-light"><td colspan="6" class="ps-4 fw-bold text-primary"><i class="fa-solid fa-layer-group me-1"></i> @grp.Key</td></tr>
+                        }
+                        @foreach (var item in grp)
                         {
                             <tr>
                                 <td class="ps-4 text-muted">@(n++)</td>
@@ -78,6 +88,10 @@
                                     @if (!string.IsNullOrEmpty(item.Notes))
                                     {
                                         <div class="small text-muted">@item.Notes</div>
+                                    }
+                                    @if (item.Length > 0)
+                                    {
+                                        <div class="small text-muted">المقاس: @item.Length.Value.ToString("0.##") م</div>
                                     }
                                     @if (item.Item != null && item.Item.Type == ItemType.Raw)
                                     {
@@ -103,6 +117,11 @@
                                 <td>@item.UnitPrice.ToString("N2")</td>
                                 <td class="pe-4 fw-bold">@item.Total.ToString("N2")</td>
                             </tr>
+                        }
+                        if (multi)
+                        {
+                            <tr><td colspan="5" class="ps-4 text-muted fw-bold">مجموع @grp.Key</td><td class="pe-4 fw-bold text-primary">@grp.Sum(i => i.Total).ToString("N2")</td></tr>
+                        }
                         }
                     </tbody>
                 </table>

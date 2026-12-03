@@ -44,8 +44,18 @@
         </tr>
     </thead>
     <tbody>
-        @{ var n = 1; }
-        @foreach (var item in Model.Items.OrderBy(i => i.Created))
+        @{
+            var n = 1;
+            var sections = KitchenProject.Classes.QuoteSections.Group(Model.Items);
+            var multi = sections.Count > 1;
+        }
+        @foreach (var grp in sections)
+        {
+        if (multi)
+        {
+            <tr><td colspan="6" class="fw-bold" style="background:#f1f3f5;">@grp.Key</td></tr>
+        }
+        @foreach (var item in grp)
         {
             <tr>
                 <td>@(n++)</td>
@@ -55,12 +65,21 @@
                     {
                         <div class="small text-muted">@item.Notes</div>
                     }
+                    @if (item.Length > 0)
+                    {
+                        <div class="small text-muted">المقاس: @item.Length.Value.ToString("0.##") م</div>
+                    }
                 </td>
                 <td>@item.Unit</td>
                 <td>@item.Quantity.ToString("0.##")</td>
                 <td>@item.UnitPrice.ToString("N2")</td>
                 <td class="fw-bold">@item.Total.ToString("N2")</td>
             </tr>
+        }
+        if (multi)
+        {
+            <tr><td colspan="5" class="fw-bold text-muted">مجموع @grp.Key</td><td class="fw-bold">@grp.Sum(i => i.Total).ToString("N2")</td></tr>
+        }
         }
     </tbody>
 </table>

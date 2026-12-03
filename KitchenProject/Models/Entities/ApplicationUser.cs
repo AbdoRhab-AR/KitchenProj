@@ -19,7 +19,6 @@ namespace KitchenProject.Models.Entities
 		public UserProfile UserProfile { get; set; }
 
 		public ICollection<Project> SalesProjects { get; set; } = new List<Project>();
-		public ICollection<Project> EngineerProjects { get; set; } = new List<Project>();
 		public ICollection<Project> DesignerProjects { get; set; } = new List<Project>();
 	}
 }

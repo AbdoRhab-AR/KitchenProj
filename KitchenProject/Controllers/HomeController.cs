@@ -74,7 +74,7 @@ namespace KitchenProject.Controllers
 
             // المشاريع المسندة للمستخدم (مبيعات / مهندس / مصمم) ولم تُغلق بعد
             model.MyProjects = await _project.Entity.Include(p => p.Customer)
-                .Where(p => (p.SalesUserId == me || p.EngineerUserId == me || p.DesignerUserId == me)
+                .Where(p => (p.SalesUserId == me || p.DesignerUserId == me)
                          && p.Status != ProjectStatus.Closed && p.Status != ProjectStatus.Cancelled)
                 .OrderBy(p => p.ExpectedDeliveryDate ?? DateTime.MaxValue).Take(6).ToListAsync();
 
@@ -145,11 +145,6 @@ namespace KitchenProject.Controllers
             }
 
             return View(model);
-        }
-
-        public IActionResult Privacy()
-        {
-            return RedirectToAction(nameof(Index));
         }
 
         [AllowAnonymous]

@@ -7,7 +7,6 @@ using Microsoft.EntityFrameworkCore;
 namespace KitchenProject.Controllers
 {
 	[ViewLayout("_DashboardLayout")]
-	//[Authorize(Policy = "ProgOrAdminOrEmployeePolicy")]
 
 	// بنود الأصناف الجاهزة (A, B, C ...)
 	public class ItemGroupsController : Controller

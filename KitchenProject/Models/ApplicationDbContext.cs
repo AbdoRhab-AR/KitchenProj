@@ -143,12 +143,6 @@ namespace KitchenProject.Models
 				.OnDelete(DeleteBehavior.Restrict);
 
 			modelBuilder.Entity<Project>()
-				.HasOne(x => x.EngineerUser)
-				.WithMany(x => x.EngineerProjects)
-				.HasForeignKey(x => x.EngineerUserId)
-				.OnDelete(DeleteBehavior.Restrict);
-
-			modelBuilder.Entity<Project>()
 				.HasOne(x => x.DesignerUser)
 				.WithMany(x => x.DesignerProjects)
 				.HasForeignKey(x => x.DesignerUserId)

@@ -32,9 +32,6 @@ namespace KitchenProject.Models.Entities
 		public ApplicationUser? SalesUser { get; set; }
 		public string? SalesUserId { get; set; }
 		[ValidateNever]
-		public ApplicationUser? EngineerUser { get; set; }
-		public string? EngineerUserId { get; set; }
-		[ValidateNever]
 		public ApplicationUser? DesignerUser { get; set; }
 		public string? DesignerUserId { get; set; }
 

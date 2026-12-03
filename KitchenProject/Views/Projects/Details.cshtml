@@ -205,7 +205,7 @@
                     <span class="text-muted d-block small fw-bold mb-2">فريق العمل</span>
                     <div class="d-flex flex-column gap-2 small">
                         <span><i class="fa-solid fa-handshake me-2 text-warning"></i> المبيعات: <strong>@(Model.SalesUser?.UserName ?? "غير محدد")</strong></span>
-                        <span><i class="fa-solid fa-pen-ruler me-2 text-primary"></i> المصمم / مهندس المعاينة: <strong>@((Model.DesignerUser ?? Model.EngineerUser)?.UserName ?? "غير محدد")</strong></span>
+                        <span><i class="fa-solid fa-pen-ruler me-2 text-primary"></i> المصمم / مهندس المعاينة: <strong>@(Model.DesignerUser?.UserName ?? "غير محدد")</strong></span>
                     </div>
                 </div>
 
@@ -823,9 +823,9 @@
                                 <div class="col-12 col-md-6">
                                     <label class="form-label small fw-bold">
                                         أتعاب المصمم / مهندس المعاينة
-                                        @if (!string.IsNullOrWhiteSpace((Model.DesignerUser ?? Model.EngineerUser)?.UserName))
+                                        @if (!string.IsNullOrWhiteSpace(Model.DesignerUser?.UserName))
                                         {
-                                            <span class="text-muted fw-normal">(@((Model.DesignerUser ?? Model.EngineerUser)!.UserName))</span>
+                                            <span class="text-muted fw-normal">(@(Model.DesignerUser!.UserName))</span>
                                         }
                                     </label>
                                     <input type="number" name="DesignerFee" step="0.01" min="0" value="0" class="form-control" dir="ltr" />

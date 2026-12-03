@@ -3291,9 +3291,6 @@ namespace KitchenProject.Migrations
                     b.Property<string>("DesignerUserId")
                         .HasColumnType("nvarchar(450)");
 
-                    b.Property<string>("EngineerUserId")
-                        .HasColumnType("nvarchar(450)");
-
                     b.Property<decimal>("EstimatedAmount")
                         .HasColumnType("decimal(18,2)");
 
@@ -3342,8 +3339,6 @@ namespace KitchenProject.Migrations
                     b.HasIndex("DesignPackageId");
 
                     b.HasIndex("DesignerUserId");
-
-                    b.HasIndex("EngineerUserId");
 
                     b.HasIndex("SalesUserId");
 
@@ -4543,11 +4538,6 @@ namespace KitchenProject.Migrations
                         .HasForeignKey("DesignerUserId")
                         .OnDelete(DeleteBehavior.Restrict);
 
-                    b.HasOne("KitchenProject.Models.Entities.ApplicationUser", "EngineerUser")
-                        .WithMany("EngineerProjects")
-                        .HasForeignKey("EngineerUserId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
                     b.HasOne("KitchenProject.Models.Entities.ApplicationUser", "SalesUser")
                         .WithMany("SalesProjects")
                         .HasForeignKey("SalesUserId")
@@ -4558,8 +4548,6 @@ namespace KitchenProject.Migrations
                     b.Navigation("DesignPackage");
 
                     b.Navigation("DesignerUser");
-
-                    b.Navigation("EngineerUser");
 
                     b.Navigation("SalesUser");
                 });
@@ -4861,8 +4849,6 @@ namespace KitchenProject.Migrations
             modelBuilder.Entity("KitchenProject.Models.Entities.ApplicationUser", b =>
                 {
                     b.Navigation("DesignerProjects");
-
-                    b.Navigation("EngineerProjects");
 
                     b.Navigation("SalesProjects");
 

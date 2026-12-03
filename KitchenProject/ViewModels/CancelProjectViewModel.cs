@@ -3,14 +3,11 @@ using System.ComponentModel.DataAnnotations;
 
 namespace KitchenProject.ViewModels
 {
-	// نموذج إلغاء المشروع مع أتعاب اختيارية (مصروفات للمهندس والمصمم و/أو رسوم إلغاء على العميل)
+	// نموذج إلغاء المشروع مع أتعاب اختيارية (مصروف للمصمم / مهندس المعاينة و/أو رسوم إلغاء على العميل)
 	public class CancelProjectViewModel
 	{
 		[Required]
 		public Guid ProjectId { get; set; }
-
-		[Range(0, 100000000, ErrorMessage = "أتعاب المهندس لا يمكن أن تكون سالبة")]
-		public decimal? EngineerFee { get; set; }
 
 		[Range(0, 100000000, ErrorMessage = "أتعاب المصمم لا يمكن أن تكون سالبة")]
 		public decimal? DesignerFee { get; set; }

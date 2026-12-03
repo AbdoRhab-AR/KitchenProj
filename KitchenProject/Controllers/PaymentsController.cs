@@ -9,7 +9,6 @@ using Microsoft.EntityFrameworkCore;
 namespace KitchenProject.Controllers
 {
 	[ViewLayout("_DashboardLayout")]
-	//[Authorize(Policy = "ProgOrAdminOrEmployeePolicy")]
 
 	// تحصيلات العملاء (إيصالات القبض) - كل دفعة تحدّث المدفوع في العقد المرتبط بها
 	public class PaymentsController : Controller

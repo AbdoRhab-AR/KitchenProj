@@ -8,7 +8,6 @@ using Microsoft.EntityFrameworkCore;
 namespace KitchenProject.Controllers
 {
 	[ViewLayout("_DashboardLayout")]
-	//[Authorize(Policy = "ProgOrAdminOrEmployeePolicy")]
 
 	// فواتير شراء الخامات: مسودة ← استلام بالمخزن (تُنشئ حركات وارد) ← سداد المورد
 	public class PurchasesController : Controller

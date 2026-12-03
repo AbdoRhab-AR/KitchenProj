@@ -9,7 +9,6 @@ using Microsoft.EntityFrameworkCore;
 namespace KitchenProject.Controllers
 {
 	[ViewLayout("_DashboardLayout")]
-	//[Authorize(Policy = "ProgOrAdminOrEmployeePolicy")]
 
 	public class SiteVisitsController : Controller
 	{
@@ -114,7 +113,7 @@ namespace KitchenProject.Controllers
 			{
 				// مهندس المشروع هو الافتراضي للمعاينة إن كان مؤهلاً
 				var defaultEngineerId = await _project.Entity.GetWhere(p => p.Id == projectId.Value)
-					.Select(p => p.DesignerUserId ?? p.EngineerUserId).FirstOrDefaultAsync();
+					.Select(p => p.DesignerUserId).FirstOrDefaultAsync();
 				if (await _lookup.IsEligibleUserAsync(defaultEngineerId, AppRoles.Engineer, AppRoles.Designer))
 				{
 					model.EngineerId = defaultEngineerId;

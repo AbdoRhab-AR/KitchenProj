@@ -12,7 +12,6 @@ using Microsoft.EntityFrameworkCore;
 namespace KitchenProject.Controllers
 {
 	[ViewLayout("_DashboardLayout")]
-	//[Authorize(Policy = "ProgOrAdminOrEmployeePolicy")]
 
 	public class ProjectsController : Controller
 	{
@@ -119,7 +118,6 @@ namespace KitchenProject.Controllers
 
 			var project = await _project.Entity.Include(p => p.Customer,
 														p => p.SalesUser!,
-														p => p.EngineerUser!,
 														p => p.DesignerUser!,
 														p => p.DesignPackage!,
 														p => p.SiteVisits,
@@ -198,7 +196,6 @@ namespace KitchenProject.Controllers
 
 			var project = await _project.Entity.Include(p => p.Customer,
 														p => p.DesignerUser!,
-														p => p.EngineerUser!,
 														p => p.SiteVisits,
 														p => p.Quotes,
 														p => p.Contracts)
@@ -296,7 +293,6 @@ namespace KitchenProject.Controllers
 				? me
 				: await _lookup.LeastBusyUserAsync(p => p.SalesUserId, AppRoles.Sales);
 			model.DesignerUserId = await _lookup.LeastBusyUserAsync(p => p.DesignerUserId, AppRoles.Designer, AppRoles.Engineer);
-			model.EngineerUserId = model.DesignerUserId;
 			ViewBag.AutoAssigned = true;
 
 			await FillSelectListsAsync(model);
@@ -383,7 +379,7 @@ namespace KitchenProject.Controllers
 			var existing = await _project.Entity.GetWhere(p => p.Id == id)
 				.Select(p => new
 				{
-					p.Created, p.SalesUserId, p.EngineerUserId, p.DesignerUserId, p.Status, p.CancellationFee, p.CancellationReason,
+					p.Created, p.SalesUserId, p.DesignerUserId, p.Status, p.CancellationFee, p.CancellationReason,
 					p.EstimatedAmount, p.FinalAmount, p.StartDate, p.DeliveredAt, p.ClosedAt
 				})
 				.FirstOrDefaultAsync();
@@ -562,7 +558,6 @@ namespace KitchenProject.Controllers
 			var teamNames = await _project.Entity.GetWhere(p => p.Id == project.Id)
 				.Select(p => new
 				{
-					EngineerName = p.EngineerUser != null ? p.EngineerUser.UserName : null,
 					DesignerName = p.DesignerUser != null ? p.DesignerUser.UserName : null
 				})
 				.FirstOrDefaultAsync();
@@ -584,7 +579,7 @@ namespace KitchenProject.Controllers
 			// المصمم هو نفسه مهندس المعاينة، فالأتعاب خانة واحدة
 			var teamFees = new (decimal Amount, string ExpenseType, string RoleLabel, string? UserName)[]
 			{
-				((model.DesignerFee ?? 0m) + (model.EngineerFee ?? 0m), "أتعاب تصميم ومعاينة", "أتعاب المصمم / مهندس المعاينة", teamNames?.DesignerName ?? teamNames?.EngineerName)
+				(model.DesignerFee ?? 0m, "أتعاب تصميم ومعاينة", "أتعاب المصمم / مهندس المعاينة", teamNames?.DesignerName)
 			};
 
 			foreach (var fee in teamFees)
@@ -698,7 +693,6 @@ namespace KitchenProject.Controllers
 			project.SalesUserId = string.IsNullOrWhiteSpace(project.SalesUserId) ? null : project.SalesUserId;
 			project.DesignerUserId = string.IsNullOrWhiteSpace(project.DesignerUserId) ? null : project.DesignerUserId;
 			// مهندس المعاينة هو نفسه المصمم
-			project.EngineerUserId = project.DesignerUserId;
 
 			if (project.SalesUserId != null && project.SalesUserId != existingSalesUserId
 				&& !await _lookup.IsEligibleUserAsync(project.SalesUserId, AppRoles.Sales))

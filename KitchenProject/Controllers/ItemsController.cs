@@ -8,7 +8,6 @@ using Microsoft.EntityFrameworkCore;
 namespace KitchenProject.Controllers
 {
 	[ViewLayout("_DashboardLayout")]
-	//[Authorize(Policy = "ProgOrAdminOrEmployeePolicy")]
 
 	// كتالوج الأصناف: الخام (مخزون) والجاهز (يُباع في عروض الأسعار ومقسم إلى بنود A/B/C)
 	public class ItemsController : Controller

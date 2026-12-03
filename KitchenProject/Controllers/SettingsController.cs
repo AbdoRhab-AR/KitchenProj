@@ -8,7 +8,6 @@ using Microsoft.EntityFrameworkCore;
 namespace KitchenProject.Controllers
 {
 	[ViewLayout("_DashboardLayout")]
-	//[Authorize(Policy = "SettingsPolicy")]
 
 	public class SettingsController : Controller
 	{

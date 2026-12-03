@@ -9,7 +9,6 @@ using Microsoft.EntityFrameworkCore;
 namespace KitchenProject.Controllers
 {
 	[ViewLayout("_DashboardLayout")]
-	//[Authorize(Policy = "ProgOrAdminOrEmployeePolicy")]
 
 	// المخزن: أرصدة الخامات، كشف الحركات، صرف المواد للمشاريع وتسوية الجرد
 	public class StockController : Controller

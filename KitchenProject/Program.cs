@@ -2,18 +2,17 @@
 using KitchenProject.Models;
 using KitchenProject.Models.Entities;
 using KitchenProject.Models.Interfaces;
-using KitchenProject.Models.Repositories;
 using KitchenProject.Models.UnitOfWork;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using System.Security.Claims;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllersWithViews(options =>
 {
 	options.UseArabicValidationMessages();
 	options.Filters.Add<RoleAccessFilter>(); // role -> allowed screens, see Classes/AppRoles.cs
+	options.Filters.Add<AsyncActionFilter>(); // صفحة إغلاق الموقع (SiteState)
 });
 
 
@@ -74,59 +73,12 @@ builder.Services.ConfigureApplicationCookie(options =>
 builder.Services.AddAuthorization(options =>
 {
 	// every page requires login unless marked [AllowAnonymous]
+	// صلاحيات الشاشات نفسها في Classes/AppRoles.cs عبر RoleAccessFilter
 	options.FallbackPolicy = new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build();
-
-	options.AddPolicy("CreatePolicy", policy => policy.RequireClaim("Create", "true"));
-	options.AddPolicy("EditPolicy", policy => policy.RequireClaim("Edit", "true"));
-	options.AddPolicy("DeletePolicy", policy => policy.RequireClaim("Delete", "true"));
-
-	options.AddPolicy("EditUserPolicy", policy => policy.RequireClaim("EditUser", "true"));
-	options.AddPolicy("SiteStatePolicy", policy => policy.RequireClaim("SiteState", "true"));
-	//options.AddPolicy("ProfilePolicy", policy => policy.RequireClaim("UserProfile", "true")); // just example
-
-	options.AddPolicy("AdminOrProgPolicy", policy => policy.RequireRole("Prog", "Admin")); // اذا اردنا استعمال الرول كبوليصي ثم نطبقها في الكونترولر كبوليصي
-
-
-	options.AddPolicy("ProgOrAdminOrEmployeePolicy", policy =>
-	{
-		policy.RequireClaim(ClaimTypes.Role, "Admin", "Employee", "Prog"); // اذا اردنا استعمال الرول كبوليصي ثم نطبقها في الكونترولر كبوليصي
-	});
-
-	options.AddPolicy("SettingsPolicy", policy =>
-	{
-		policy.RequireClaim("SiteState", "EditUser");
-	});
-
-
-	options.AddPolicy("EditUserPolicy", policy =>
-		policy.RequireAssertion(p =>
-		p.User.IsInRole("Prog") || (p.User.IsInRole("Admin")
-		&& p.User.HasClaim(claim => claim.Type == "Edit" && claim.Value == "true")))
-	);
-
 });
 
 
 
-//------------------------------------------------
-//builder.Services.AddAutoMapper(typeof(Program).Assembly);
-
-//appsettings.jason تسجيل قسم الإعدادات الخاصة بالإيميل والموجود في 
-var emailconfig = builder.Configuration
-				  .GetSection("MailSettings").Get<MailSettings>();
-builder.Services.AddSingleton(emailconfig);
-
-builder.Services.AddScoped<IEmailSender, EmailSender>();
-
-
-builder.Services.AddMvc(options =>
-{
-	options.Filters.Add(typeof(AsyncActionFilter));
-}).AddXmlSerializerFormatters();
-builder.Services.AddHttpContextAccessor(); //AsyncActionFilter لإستعمالها لجلب اليوزر الحالي في 
-
-
-builder.Services.AddSingleton<UserSessionTracker>();
 
 var app = builder.Build();
 

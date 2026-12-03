@@ -29,23 +29,6 @@ namespace KitchenProject.ViewModels
 		public decimal Quantity { get; set; } = 1;
 	}
 
-	// تسوية جرد: إدخال الكمية الفعلية بعد العد وتسجيل الفرق
-	public class StockAdjustViewModel
-	{
-		[Required(ErrorMessage = "يجب اختيار الصنف")]
-		public Guid ItemId { get; set; }
-
-		[Required(ErrorMessage = "يجب اختيار المخزن")]
-		public Guid WarehouseId { get; set; }
-
-		[Range(0, 100000000, ErrorMessage = "الكمية الفعلية لا يمكن أن تكون سالبة")]
-		public decimal CountedQuantity { get; set; }
-
-		public DateTime Date { get; set; } = DateTime.Today;
-
-		public string? Notes { get; set; }
-	}
-
 	// تحويل خامات بين مخزنين: يُسجل كحركتين (صادر من المصدر ووارد للوجهة) برقم TRF- واحد
 	public class StockTransferViewModel
 	{

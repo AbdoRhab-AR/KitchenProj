@@ -121,7 +121,6 @@ namespace KitchenProject.Controllers
 				return NotFound();
 			}
 
-			ViewBag.PaymentMethods = LookupService.EnumList(PaymentMethod.Cash);
 			ViewBag.Returns = await _return.Entity.Include(r => r.Items)
 				.Where(r => r.PurchaseId == purchase.Id)
 				.OrderByDescending(r => r.ReturnDate)
@@ -553,85 +552,6 @@ namespace KitchenProject.Controllers
 			await _purchase.SaveAsync();
 			TempData["Success"] = $"تم حذف الفاتورة {purchase.PurchaseNo}";
 			return RedirectToAction(nameof(Index));
-		}
-
-		// POST: Purchases/AddPayment/5  سداد للمورد على هذه الفاتورة
-		[HttpPost]
-		[ValidateAntiForgeryToken]
-		public async Task<IActionResult> AddPayment(Guid id, decimal amount, PaymentMethod paymentMethod, DateTime? paymentDate, string? referenceNo, string? notes)
-		{
-			var purchase = await _purchase.Entity.GetByIdAsync(id);
-			if (purchase == null)
-			{
-				return NotFound();
-			}
-
-			if (purchase.Status != PurchaseStatuses.Received)
-			{
-				TempData["Error"] = "السداد يكون على الفواتير المستلمة فقط";
-				return RedirectToAction(nameof(Details), new { id });
-			}
-
-			if (amount <= 0 || amount > purchase.RemainingAmount)
-			{
-				TempData["Error"] = $"المبلغ يجب أن يكون أكبر من صفر ولا يتجاوز المتبقي ({purchase.RemainingAmount:N2})";
-				return RedirectToAction(nameof(Details), new { id });
-			}
-
-			var receiptNo = await DocumentNumbers.NextAsync(_payment.Entity.GetAll().Select(p => p.ReceiptNo), "SP-");
-			var paymentId = Guid.NewGuid();
-
-			_payment.Entity.Insert(new SupplierPayment
-			{
-				Id = paymentId,
-				Created = DateTime.UtcNow,
-				SupplierId = purchase.SupplierId,
-				PurchaseId = purchase.Id,
-				ReceiptNo = receiptNo,
-				Amount = amount,
-				PaymentMethod = paymentMethod,
-				PaymentDate = paymentDate ?? DateTime.Today,
-				ReferenceNo = string.IsNullOrWhiteSpace(referenceNo) ? null : referenceNo.Trim(),
-				Notes = notes
-			});
-
-			purchase.PaidAmount += amount;
-			purchase.Modified = DateTime.UtcNow;
-			await _purchase.SaveAsync();
-
-			TempData["Success"] = $"تم تسجيل إيصال الصرف {receiptNo} بمبلغ {amount:N2} للمورد على الفاتورة {purchase.PurchaseNo}";
-			TempData["PrintSupplierReceiptId"] = paymentId.ToString();
-			return RedirectToAction(nameof(Details), new { id });
-		}
-
-		// POST: Purchases/DeletePayment/5
-		[HttpPost]
-		[ValidateAntiForgeryToken]
-		public async Task<IActionResult> DeletePayment(Guid paymentId)
-		{
-			var payment = await _payment.Entity.GetByIdAsync(paymentId);
-			if (payment == null)
-			{
-				return NotFound();
-			}
-
-			if (payment.PurchaseId.HasValue)
-			{
-				var purchase = await _purchase.Entity.GetByIdAsync(payment.PurchaseId.Value);
-				if (purchase != null)
-				{
-					purchase.PaidAmount = Math.Max(0, purchase.PaidAmount - payment.Amount);
-					purchase.Modified = DateTime.UtcNow;
-				}
-			}
-
-			_payment.Entity.Delete(payment);
-			await _payment.SaveAsync();
-
-			TempData["Success"] = $"تم حذف السداد بقيمة {payment.Amount:N2}";
-			return payment.PurchaseId.HasValue
-				? RedirectToAction(nameof(Details), new { id = payment.PurchaseId })
-				: RedirectToAction("Details", "Suppliers", new { id = payment.SupplierId });
 		}
 
 		//---------------------------------------------------------------------

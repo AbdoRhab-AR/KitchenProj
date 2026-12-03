@@ -173,42 +173,24 @@
                     </div>
                     <div class="d-flex gap-1">
                         <a asp-controller="SupplierPayments" asp-action="Receipt" asp-route-id="@p.Id" target="_blank" class="btn btn-sm btn-light border text-dark" title="طباعة الإيصال"><i class="fa-solid fa-print"></i></a>
-                        <form asp-action="DeletePayment" asp-route-paymentId="@p.Id" method="post" onsubmit="return confirm('حذف هذا السداد؟')">
-                            @Html.AntiForgeryToken()
-                            <button type="submit" class="btn btn-sm btn-light border text-danger" title="حذف"><i class="fa-solid fa-xmark"></i></button>
-                        </form>
+                        @if (AppRoles.CanAccess(User, "SupplierPayments", "Delete"))
+                        {
+                            <form asp-controller="SupplierPayments" asp-action="Delete" asp-route-id="@p.Id" asp-route-returnUrl="@Url.Action("Details", new { id = Model.Id })" method="post" onsubmit="return confirm('حذف هذا السداد؟')">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-sm btn-light border text-danger" title="حذف"><i class="fa-solid fa-xmark"></i></button>
+                            </form>
+                        }
                     </div>
                 </div>
             }
 
-            @if (isReceived && Model.RemainingAmount > 0)
+            @if (isReceived && Model.RemainingAmount > 0 && AppRoles.CanAccess(User, "SupplierPayments", "Create"))
             {
-                <form asp-action="AddPayment" asp-route-id="@Model.Id" method="post" class="border-top pt-3 mt-2">
-                    @Html.AntiForgeryToken()
-                    <div class="row g-2">
-                        <div class="col-6">
-                            <label class="form-label small fw-bold text-muted">المبلغ</label>
-                            <input name="amount" type="number" step="0.01" min="0.01" max="@Model.RemainingAmount.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)" value="@Model.RemainingAmount.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)" class="form-control form-control-sm" required />
-                        </div>
-                        <div class="col-6">
-                            <label class="form-label small fw-bold text-muted">الطريقة</label>
-                            <select name="paymentMethod" asp-items="ViewBag.PaymentMethods" class="form-select form-select-sm"></select>
-                        </div>
-                        <div class="col-6">
-                            <label class="form-label small fw-bold text-muted">التاريخ</label>
-                            <input name="paymentDate" type="date" value="@DateTime.Today.ToString("yyyy-MM-dd")" class="form-control form-control-sm" />
-                        </div>
-                        <div class="col-6">
-                            <label class="form-label small fw-bold text-muted">رقم الصك / الحوالة</label>
-                            <input name="referenceNo" class="form-control form-control-sm" placeholder="اختياري..." />
-                        </div>
-                        <div class="col-12">
-                            <label class="form-label small fw-bold text-muted">ملاحظة</label>
-                            <input name="notes" class="form-control form-control-sm" placeholder="بيان السداد..." />
-                        </div>
-                    </div>
-                    <button type="submit" class="btn btn-sm btn-success fw-bold w-100 mt-3"><i class="fa-solid fa-money-bill-transfer me-1"></i> تسجيل سداد</button>
-                </form>
+                @* السداد من شاشة واحدة (صرف للموردين): المبلغ والمورد والفاتورة يتعبوا وحدهم، وتدعم الصكوك والمرتجعات *@
+                <a asp-controller="SupplierPayments" asp-action="Create" asp-route-purchaseId="@Model.Id" asp-route-returnTo="purchase"
+                   class="btn btn-sm btn-success fw-bold w-100 mt-3">
+                    <i class="fa-solid fa-money-bill-transfer me-1"></i> تسجيل سداد للمورد
+                </a>
             }
             else if (isDraft)
             {

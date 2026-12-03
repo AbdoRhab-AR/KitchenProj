@@ -285,72 +285,9 @@ namespace KitchenProject.Controllers
 			return View(model);
 		}
 
-		// GET: Stock/Adjust?itemId=5
-		public async Task<IActionResult> Adjust(Guid? itemId)
-		{
-			ViewBag.ActivePage = "Stock";
-
-			var model = new StockAdjustViewModel
-			{
-				ItemId = itemId ?? Guid.Empty,
-				WarehouseId = await _lookup.DefaultWarehouseIdAsync()
-			};
-			if (itemId.HasValue)
-			{
-				model.CountedQuantity = await _stock.BalanceAsync(itemId.Value, model.WarehouseId);
-			}
-
-			await FillAdjustListsAsync(model);
-			return View(model);
-		}
-
-		// POST: Stock/Adjust
-		[HttpPost]
-		[ValidateAntiForgeryToken]
-		public async Task<IActionResult> Adjust(StockAdjustViewModel model)
-		{
-			ViewBag.ActivePage = "Stock";
-
-			var item = await _item.Entity.GetWhere(i => i.Id == model.ItemId && i.Type == ItemType.Raw).FirstOrDefaultAsync();
-			if (item == null)
-				ModelState.AddModelError(nameof(model.ItemId), "يجب اختيار صنف خام");
-
-			if (ModelState.IsValid)
-			{
-				var balance = await _stock.BalanceAsync(model.ItemId, model.WarehouseId);
-				var diff = model.CountedQuantity - balance;
-
-				if (diff == 0)
-				{
-					TempData["Success"] = $"رصيد {item!.Name} مطابق للجرد ({balance:0.##})، لم تُسجل أي حركة";
-					return RedirectToAction(nameof(Index));
-				}
-
-				var costs = await _stock.AverageCostsAsync();
-				_tx.Entity.Insert(new StockTransaction
-				{
-					Id = Guid.NewGuid(),
-					Created = DateTime.UtcNow,
-					ItemId = model.ItemId,
-					WarehouseId = model.WarehouseId,
-					TransactionType = StockTransactionType.Adjustment,
-					TransactionDate = model.Date,
-					QuantityIn = diff > 0 ? diff : 0,
-					QuantityOut = diff < 0 ? -diff : 0,
-					UnitCost = costs.GetValueOrDefault(model.ItemId, item!.PurchasePrice),
-					ReferenceNo = await DocumentNumbers.NextAsync(
-						_tx.Entity.GetWhere(t => t.ReferenceNo != null).Select(t => t.ReferenceNo!), "ADJ-"),
-					Notes = string.IsNullOrWhiteSpace(model.Notes) ? $"تسوية جرد: الرصيد {balance:0.##} والفعلي {model.CountedQuantity:0.##}" : model.Notes
-				});
-				await _tx.SaveAsync();
-
-				TempData["Success"] = $"تمت تسوية رصيد {item!.Name} إلى {model.CountedQuantity:0.##} ({(diff > 0 ? "زيادة" : "عجز")} {Math.Abs(diff):0.##})";
-				return RedirectToAction(nameof(Index));
-			}
-
-			await FillAdjustListsAsync(model);
-			return View(model);
-		}
+		// GET: Stock/Adjust?itemId=5  التسوية صارت من شاشة الجرد نفسها (الأصناف الفارغة لا تتأثر)
+		public IActionResult Adjust(Guid? itemId, Guid? warehouseId) =>
+			RedirectToAction(nameof(Stocktake), new { warehouseId, itemId });
 
 		// ------------------------------------------------------------------ جرد المخزن كاملاً
 
@@ -374,11 +311,13 @@ namespace KitchenProject.Controllers
 		}
 
 		// GET: Stock/Stocktake  جرد المخزن: عدّ كل الأصناف وتسوية الفروقات دفعة واحدة
-		public async Task<IActionResult> Stocktake(Guid? warehouseId)
+		// itemId: تسوية صنف واحد (من زر الجرد بجانب الصنف) فيظهر وحده جاهزاً للعد
+		public async Task<IActionResult> Stocktake(Guid? warehouseId, Guid? itemId)
 		{
 			ViewBag.ActivePage = "Stocktake";
 			var (wid, rows) = await StocktakeRowsAsync(warehouseId);
 			ViewBag.WarehouseId = wid;
+			ViewBag.FocusCode = itemId.HasValue ? rows.FirstOrDefault(r => r.Item.Id == itemId.Value)?.Item.Code : null;
 			ViewBag.Warehouses = await _lookup.WarehousesAsync(wid);
 			return View(rows);
 		}
@@ -627,11 +566,5 @@ namespace KitchenProject.Controllers
 			ViewBag.BalancesByWarehouse = await _stock.BalancesByWarehouseAsync();
 		}
 
-		private async Task FillAdjustListsAsync(StockAdjustViewModel model)
-		{
-			ViewBag.Warehouses = await _lookup.WarehousesAsync(model.WarehouseId);
-			ViewBag.ItemOptions = await _lookup.ItemOptionsAsync(ItemType.Raw);
-			ViewBag.Balances = await _stock.BalancesAsync(model.WarehouseId);
-		}
 	}
 }

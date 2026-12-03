@@ -266,6 +266,11 @@ namespace KitchenProject.Controllers
 				{
 					return RedirectToAction("Details", "Suppliers", new { id = model.SupplierId });
 				}
+				// السداد من صفحة فاتورة الشراء يرجع لها، وفيها زر طباعة الإيصال
+				if (returnTo == "purchase" && model.PurchaseId.HasValue)
+				{
+					return RedirectToAction("Details", "Purchases", new { id = model.PurchaseId });
+				}
 				return RedirectToAction(nameof(Index));
 			}
 

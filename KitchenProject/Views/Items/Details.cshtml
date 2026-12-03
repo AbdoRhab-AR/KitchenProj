@@ -39,10 +39,12 @@
     <div class="d-flex flex-wrap gap-2">
         @if (isRaw)
         {
-            <a asp-controller="Purchases" asp-action="Create" class="btn btn-outline-success fw-bold rounded-3"><i class="fa-solid fa-cart-plus me-1"></i> شراء</a>
-            <a asp-controller="Stock" asp-action="Issue" asp-route-itemId="@Model.Id" class="btn btn-outline-danger fw-bold rounded-3"><i class="fa-solid fa-dolly me-1"></i> صرف لمشروع</a>
-            <a asp-controller="Stock" asp-action="Adjust" asp-route-itemId="@Model.Id" class="btn btn-outline-warning fw-bold rounded-3"><i class="fa-solid fa-scale-balanced me-1"></i> جرد</a>
+            if (AppRoles.CanAccess(User, "Purchases", "Create")) { <a asp-controller="Purchases" asp-action="Create" class="btn btn-outline-success fw-bold rounded-3"><i class="fa-solid fa-cart-plus me-1"></i> شراء</a> }
+            if (AppRoles.CanAccess(User, "Stock", "Issue")) { <a asp-controller="Stock" asp-action="Issue" asp-route-itemId="@Model.Id" class="btn btn-outline-danger fw-bold rounded-3"><i class="fa-solid fa-dolly me-1"></i> صرف لمشروع</a> }
+            if (AppRoles.CanAccess(User, "Stock", "Stocktake")) { <a asp-controller="Stock" asp-action="Stocktake" asp-route-itemId="@Model.Id" class="btn btn-outline-warning fw-bold rounded-3"><i class="fa-solid fa-scale-balanced me-1"></i> جرد</a> }
         }
+        @if (AppRoles.CanAccess(User, "Items", "Edit"))
+        {
         <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary-custom d-inline-flex align-items-center gap-2">
             <i class="fa-solid fa-pen-to-square"></i> تعديل
         </a>
@@ -50,6 +52,7 @@
             @Html.AntiForgeryToken()
             <button type="submit" class="btn btn-outline-danger fw-bold rounded-3" title="حذف"><i class="fa-solid fa-trash-can"></i></button>
         </form>
+        }
     </div>
 </div>
 

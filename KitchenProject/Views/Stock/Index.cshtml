@@ -21,9 +21,8 @@
         {
             <a asp-action="Transfer" class="btn btn-outline-primary fw-bold rounded-3"><i class="fa-solid fa-truck-arrow-right me-1"></i> تحويل بين المخازن</a>
         }
-        @if (AppRoles.CanAccess(User, "Stock", "Adjust"))
+        @if (AppRoles.CanAccess(User, "Stock", "Stocktake"))
         {
-            <a asp-action="Adjust" class="btn btn-outline-warning fw-bold rounded-3"><i class="fa-solid fa-scale-balanced me-1"></i> تسوية صنف</a>
                 <a asp-action="Stocktake" asp-route-warehouseId="@ViewBag.WarehouseId" class="btn btn-warning fw-bold rounded-3"><i class="fa-solid fa-clipboard-check me-1"></i> جرد المخزن</a>
         }
         @if (AppRoles.CanAccess(User, "Purchases", "Create"))
@@ -152,7 +151,7 @@
                                     <a asp-action="Movements" asp-route-itemId="@r.Item.Id" class="btn btn-light border text-info" title="كشف الحركات"><i class="fa-solid fa-right-left"></i></a>
                                     @if (AppRoles.CanAccess(User, "Stock", "Issue")) { <a asp-action="Issue" asp-route-itemId="@r.Item.Id" class="btn btn-light border text-danger" title="صرف لمشروع"><i class="fa-solid fa-dolly"></i></a> }
                                     @if (AppRoles.CanAccess(User, "Stock", "Transfer")) { <a asp-action="Transfer" asp-route-itemId="@r.Item.Id" class="btn btn-light border text-primary" title="تحويل لمخزن آخر"><i class="fa-solid fa-truck-arrow-right"></i></a> }
-                                    @if (AppRoles.CanAccess(User, "Stock", "Adjust")) { <a asp-action="Adjust" asp-route-itemId="@r.Item.Id" class="btn btn-light border text-warning" title="تسوية جرد"><i class="fa-solid fa-scale-balanced"></i></a> }
+                                    @if (AppRoles.CanAccess(User, "Stock", "Stocktake")) { <a asp-action="Stocktake" asp-route-itemId="@r.Item.Id" asp-route-warehouseId="@ViewBag.WarehouseId" class="btn btn-light border text-warning" title="تسوية جرد"><i class="fa-solid fa-scale-balanced"></i></a> }
                                 </div>
                             </td>
                         </tr>

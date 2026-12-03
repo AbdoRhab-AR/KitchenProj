@@ -28,7 +28,7 @@
         </div>
         <div class="col-12 col-md-4">
             <label class="form-label small fw-bold text-muted">بحث في الأصناف</label>
-            <input type="text" id="filter" class="form-control" placeholder="اسم أو كود الصنف..." autocomplete="off" />
+            <input type="text" id="filter" class="form-control" placeholder="اسم أو كود الصنف..." autocomplete="off" value="@ViewBag.FocusCode" />
         </div>
     </form>
 </div>
@@ -129,10 +129,19 @@
 
             document.querySelector('#count-table').addEventListener('input', refresh);
 
-            document.getElementById('filter').addEventListener('input', e => {
-                const q = e.target.value.trim().toLowerCase();
+            const filter = document.getElementById('filter');
+            const applyFilter = () => {
+                const q = filter.value.trim().toLowerCase();
                 rows.forEach(r => r.style.display = !q || r.dataset.text.toLowerCase().includes(q) ? '' : 'none');
-            });
+            };
+            filter.addEventListener('input', applyFilter);
+
+            // جاي من زر "جرد" بجانب صنف: نعرضه وحده ونحط المؤشر في خانة العد
+            if (filter.value) {
+                applyFilter();
+                const first = rows.find(r => r.style.display !== 'none');
+                if (first) first.querySelector('.count').focus();
+            }
 
             // Enter ينتقل للصنف التالي بدل إرسال النموذج
             document.querySelector('#count-table').addEventListener('keydown', e => {

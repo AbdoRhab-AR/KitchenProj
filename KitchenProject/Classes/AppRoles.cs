@@ -48,6 +48,11 @@ namespace KitchenProject.Classes
 		// المشاريع والعملاء محور النظام: يطلع عليها الجميع، والتعديل للمدير والمبيعات
 		private static readonly string[] EveryoneViews = { "Customers:view", "Projects:view" };
 
+		private const string AccountantAccounting =
+			"Accounting:Index|SyncNow|JournalDetails|JournalDetailsPrint|CreateJournal|EditJournal|DeleteJournal" +
+			"|Accounts|CreateAccount|EditAccount|DeleteAccount|Ledger|LedgerPrint|Cheques|UpdateChequeStatus" +
+			"|TrialBalance|TrialBalancePrint|IncomeStatement|IncomeStatementPrint|BalanceSheet|BalanceSheetPrint";
+
 		// "Controller" = كل الشاشة (اطلاع وتعديل)
 		// "Controller:view" = اطلاع فقط، و "Controller:view|Action" = اطلاع + إجراءات محددة
 		private static readonly Dictionary<string, string[]> Screens = new()
@@ -60,7 +65,8 @@ namespace KitchenProject.Classes
 			// مسؤول التنفيذ يشوف المشروع وعرضه ويطلب المواد، وأمين المخزن يصرفها بعد الاعتماد
 			[Production] = new[] { "Quotes:view", "Contracts:view", "Items:view", "Stock:view", "MaterialRequests:view|Create|Cancel" },
 			[Warehouse] = new[] { "Items", "ItemGroups", "Stock", "Purchases", "Suppliers", "SupplierPayments", "Warehouses", "MaterialRequests:view|Create|Cancel|Issue|ToPurchase" },
-			[Accountant] = new[] { "Payments", "SupplierPayments", "Expenses", "Workers", "Reports", "Accounting", "Contracts:view", "Quotes:view", "Purchases:view|AddPayment|DeletePayment", "Suppliers:view", "Items:view", "Stock:view", "MaterialRequests:view" }
+			// المحاسب: كل المحاسبة ما عدا إقفال الفترات والأرصدة الافتتاحية (قرارات المدير، وتنعمل مرة وحدة)
+			[Accountant] = new[] { "Payments", "SupplierPayments", "Expenses", "Workers", "Reports", AccountantAccounting, "Contracts:view", "Quotes:view", "Purchases:view", "Suppliers:view", "Items:view", "Stock:view", "MaterialRequests:view" }
 		};
 
 		public static bool IsFullAccess(ClaimsPrincipal user) => user.IsInRole(Prog) || user.IsInRole(Admin);
